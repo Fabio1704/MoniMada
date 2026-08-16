@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>MoniMada - Budget & Dépenses</title>
+  
+  <!-- Configuration PWA iOS Plein Écran -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MoniMada">
+  <meta name="theme-color" content="#111318">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #111318;
+      color: #E2E2E6;
+      padding: env(safe-area-inset-top, 24px) 16px env(safe-area-inset-bottom, 24px) 16px;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px 16px 4px;
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .header span {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: #939094;
+      text-transform: uppercase;
+      display: block;
+    }
+    .card {
+      background: linear-gradient(135deg, #2D2F33, #1A1C1E);
+      border: 1px solid #44474E;
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .balance-label {
+      font-size: 13px;
+      color: #C4C6CF;
+      margin-bottom: 4px;
+    }
+    .balance-amount {
+      font-size: 32px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 16px;
+    }
+    .balance-amount small {
+      font-size: 18px;
+      color: #D0BCFF;
+      font-weight: 500;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      background-color: #1D1B20;
+      border: 1px solid #44474E;
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #939094;
+    }
+    .stat-val-income {
+      color: #A8DB67;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .stat-val-expense {
+      color: #FFB4AB;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .chart-card {
+      background-color: #1D1B20;
+      border: 1px solid #44474E;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .chart-card h2 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 30px 20px;
+      color: #939094;
+      font-size: 13px;
+      background: #1D1B20;
+      border: 1px dashed #44474E;
+      border-radius: 18px;
+      margin-top: 8px;
+    }
+    .tx-item {
+      background-color: #1D1B20;
+      border: 1px solid #44474E;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .tx-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #E2E2E6;
+    }
+    .tx-meta {
+      font-size: 11px;
+      color: #939094;
+      margin-top: 3px;
+    }
+    .tx-amount-inc {
+      font-weight: 700;
+      color: #A8DB67;
+      font-size: 14px;
+    }
+    .tx-amount-exp {
+      font-weight: 700;
+      color: #FFB4AB;
+      font-size: 14px;
+    }
+    .btn-delete {
+      background: none;
+      border: none;
+      color: #FFB4AB;
+      font-size: 14px;
+      margin-left: 12px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .fab {
+      position: fixed;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 20px;
+      background-color: #D0BCFF;
+      color: #381E72;
+      border: none;
+      font-size: 28px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(208, 188, 255, 0.4);
+      cursor: pointer;
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(5px);
+      align-items: flex-end;
+      z-index: 100;
+    }
+    .modal-content {
+      background: #1D1B20;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      width: 100%;
+      padding: 24px 20px max(24px, env(safe-area-inset-bottom)) 20px;
+      border: 1px solid #44474E;
+    }
+    .input-group {
+      margin-bottom: 14px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #939094;
+      margin-bottom: 6px;
+    }
+    .input-group input, .input-group select {
+      width: 100%;
+      background: #25292D;
+      border: 1px solid #44474E;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #E2E2E6;
+      font-size: 15px;
+      outline: none;
+    }
+    .btn-submit {
+      width: 100%;
+      background: #D0BCFF;
+      color: #381E72;
+      border: none;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <span>TABLEAU DE BORD</span>
+      <h1>MoniMada</h1>
+    </div>
+    <div style="font-size: 12px; background:#25292D; border:1px solid #44474E; padding:6px 12px; border-radius:12px; color:#D0BCFF; font-weight:bold;">
+      Ariary (Ar)
+    </div>
+  </div>
+
+  <!-- Balance Card -->
+  <div class="card">
+    <div class="balance-label">Solde total disponible</div>
+    <div class="balance-amount" id="totalBalance">0 <small>Ar</small></div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">REVENUS</div>
+        <div class="stat-val-income" id="totalIncome">+0 Ar</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">DÉPENSES</div>
+        <div class="stat-val-expense" id="totalExpense">-0 Ar</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphique -->
+  <div class="chart-card">
+    <h2>Répartition des Dépenses</h2>
+    <div style="height: 180px; position: relative;" id="chartContainer">
+      <canvas id="expenseChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Transactions -->
+  <h2 style="font-size: 16px; margin-bottom: 12px;">Transactions enregistrées</h2>
+  <div id="transactionList"></div>
+  <div style="height: 80px;"></div>
+
+  <!-- Bouton Ajouter -->
+  <button class="fab" onclick="openModal()">+</button>
+
+  <!-- Modal Nouvelle Transaction -->
+  <div class="modal" id="addModal">
+    <div class="modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="font-size: 18px; font-weight:bold;">Nouvelle Transaction</h3>
+        <span onclick="closeModal()" style="font-size:24px; cursor:pointer; color:#939094;">&times;</span>
+      </div>
+      <form id="txForm" onsubmit="handleSave(event)">
+        <div class="input-group">
+          <label>TYPE D'OPÉRATION</label>
+          <select id="txType">
+            <option value="EXPENSE">Dépense (-)</option>
+            <option value="INCOME">Revenu (+)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>MONTANT (EN ARIARY)</label>
+          <input type="number" id="txAmount" placeholder="Ex: 25000" min="1" required>
+        </div>
+        <div class="input-group">
+          <label>LIBELLÉ / INTITULÉ</label>
+          <input type="text" id="txTitle" placeholder="Ex: Courses, Facture JIRAMA, Salaire..." required>
+        </div>
+        <div class="input-group">
+          <label>CATÉGORIE</label>
+          <select id="txCategory">
+            <option value="Alimentation">Alimentation</option>
+            <option value="Transport">Transport</option>
+            <option value="Logement">Logement / Loyer</option>
+            <option value="JIRAMA">Factures & JIRAMA</option>
+            <option value="Loisirs">Loisirs & Sorties</option>
+            <option value="Santé">Santé</option>
+            <option value="Salaire">Salaire / Revenus</option>
+            <option value="Autre">Autres</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>MOYEN DE PAIEMENT</label>
+          <select id="txPayment">
+            <option value="MVola">MVola</option>
+            <option value="Orange Money">Orange Money</option>
+            <option value="Airtel Money">Airtel Money</option>
+            <option value="Espèces">Espèces (Cash)</option>
+            <option value="Virement">Virement bancaire</option>
+            <option value="Carte">Carte bancaire</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-submit">Enregistrer dans mon compte</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Chargement des données réelles stockées sur l'appareil (vide par défaut)
+    let transactions = JSON.parse(localStorage.getItem('monimada_real_txs') || '[]');
+    let chart = null;
+
+    function formatAriary(amount) {
+      return new Intl.NumberFormat('fr-FR').format(amount) + ' Ar';
+    }
+
+    function saveData() {
+      localStorage.setItem('monimada_real_txs', JSON.stringify(transactions));
+      render();
+    }
+
+    function deleteTransaction(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      saveData();
+    }
+
+    function render() {
+      let inc = 0, exp = 0;
+      const listEl = document.getElementById('transactionList');
+      listEl.innerHTML = '';
+
+      if (transactions.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            Aucune transaction pour le moment.<br>
+            Appuyez sur le bouton <strong>+</strong> pour enregistrer votre première dépense ou revenu.
+          </div>
+        `;
+      } else {
+        transactions.forEach((tx) => {
+          if (tx.type === 'INCOME') inc += Number(tx.amount);
+          else exp += Number(tx.amount);
+
+          const row = document.createElement('div');
+          row.className = 'tx-item';
+          row.innerHTML = `
+            <div>
+              <div class="tx-title">${tx.title}</div>
+              <div class="tx-meta">${tx.category} • ${tx.payment} • ${new Date(tx.date).toLocaleDateString('fr-FR')}</div>
+            </div>
+            <div style="display:flex; align-items:center;">
+              <div class="${tx.type === 'INCOME' ? 'tx-amount-inc' : 'tx-amount-exp'}">
+                ${tx.type === 'INCOME' ? '+' : '-'}${formatAriary(tx.amount)}
+              </div>
+              <button class="btn-delete" onclick="deleteTransaction(${tx.id})" title="Supprimer">✕</button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      const balance = inc - exp;
+      document.getElementById('totalBalance').innerHTML = new Intl.NumberFormat('fr-FR').format(balance) + ' <small>Ar</small>';
+      document.getElementById('totalIncome').innerText = '+' + formatAriary(inc);
+      document.getElementById('totalExpense').innerText = '-' + formatAriary(exp);
+
+      updateChart();
+    }
+
+    function updateChart() {
+      const expenses = transactions.filter(t => t.type === 'EXPENSE');
+      const catTotals = {};
+      expenses.forEach(e => {
+        catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount);
+      });
+
+      const labels = Object.keys(catTotals);
+      const data = Object.values(catTotals);
+
+      if (chart) chart.destroy();
+      const ctx = document.getElementById('expenseChart').getContext('2d');
+      chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['Aucune dépense'],
+          datasets: [{
+            data: data.length ? data : [1],
+            backgroundColor: labels.length ? ['#D0BCFF', '#A8DB67', '#FFB4AB', '#FFD966', '#70D6FF', '#FF8FAB'] : ['#25292D'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right', labels: { color: '#C4C6CF', font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function openModal() { document.getElementById('addModal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('addModal').style.display = 'none'; }
+
+    function handleSave(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const title = document.getElementById('txTitle').value;
+      const type = document.getElementById('txType').value;
+      const category = document.getElementById('txCategory').value;
+      const payment = document.getElementById('txPayment').value;
+
+      transactions.unshift({
+        id: Date.now(),
+        title, amount, type, category, payment, date: new Date().toISOString()
+      });
+
+      saveData();
+      closeModal();
+      document.getElementById('txForm').reset();
+    }
+
+    // Réinitialise l'ancien cache de test si présent
+    localStorage.removeItem('monimada_txs');
+    render();
+  </script>
+</body>
+</html>

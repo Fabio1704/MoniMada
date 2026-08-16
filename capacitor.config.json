@@ -1,0 +1,6 @@
+{
+  "appId": "com.monimada.budget",
+  "appName": "MoniMada",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

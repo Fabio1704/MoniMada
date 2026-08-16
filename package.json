@@ -1,0 +1,16 @@
+{
+  "name": "monimada",
+  "version": "1.0.0",
+  "description": "Application de gestion de budget en Ariary pour Madagascar",
+  "main": "index.html",
+  "scripts": {
+    "build": "cap copy ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/ios": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.4.2"
+  }
+}

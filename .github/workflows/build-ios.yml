@@ -24,10 +24,10 @@ jobs:
     - name: Sync iOS Assets
       run: npx cap sync ios
 
-    - name: Build iOS Workspace (Release)
+    - name: Build iOS App (.app)
       run: |
         cd ios/App
-        xcodebuild -workspace App.xcworkspace \
+        xcodebuild -project App.xcodeproj \
           -scheme App \
           -sdk iphoneos \
           -configuration Release \
@@ -36,8 +36,13 @@ jobs:
           CODE_SIGNING_REQUIRED=NO \
           build
 
+    - name: Package App as ZIP
+      run: |
+        cd ios/App/build/Build/Products/Release-iphoneos
+        zip -r MoniMada-iOS.zip App.app
+
     - name: Upload iOS App Build
       uses: actions/upload-artifact@v4
       with:
-        name: MoniMada-iOS-Build
-        path: ios/App/build/Build/Products/Release-iphoneos/App.app
+        name: MoniMada-iOS-App
+        path: ios/App/build/Build/Products/Release-iphoneos/MoniMada-iOS.zip

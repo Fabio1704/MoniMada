@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-  <title>MoniMada - Budget & Dépenses</title>
+  <title>MoniMada - Budget, Analyses & Historique</title>
   
-  <!-- Configuration PWA iOS Plein Écran -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MoniMada">
@@ -17,33 +16,77 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
     body {
       background-color: #111318;
       color: #E2E2E6;
-      padding: env(safe-area-inset-top, 24px) 16px env(safe-area-inset-bottom, 24px) 16px;
+      padding: env(safe-area-inset-top, 24px) 16px 90px 16px;
       min-height: 100vh;
+      overflow-x: hidden;
     }
+
+    /* En-tête */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 8px 4px 16px 4px;
     }
-    .header h1 {
-      font-size: 24px;
+    .profile-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .avatar-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #D0BCFF;
+      background: #25292D;
+    }
+    .profile-info h1 {
+      font-size: 19px;
       font-weight: 800;
       color: #FFFFFF;
+      line-height: 1.1;
     }
-    .header span {
-      font-size: 11px;
-      letter-spacing: 1.5px;
+    .profile-info span {
+      font-size: 10px;
+      letter-spacing: 1px;
       color: #939094;
       text-transform: uppercase;
-      display: block;
     }
+    .badge-currency {
+      font-size: 12px;
+      background: #25292D;
+      border: 1px solid #44474E;
+      padding: 6px 12px;
+      border-radius: 12px;
+      color: #D0BCFF;
+      font-weight: 700;
+    }
+
+    /* Vues */
+    .views-container {
+      width: 100%;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cartes & Composants */
     .card {
       background: linear-gradient(135deg, #2D2F33, #1A1C1E);
       border: 1px solid #44474E;
@@ -84,41 +127,52 @@
       font-weight: 700;
       letter-spacing: 0.5px;
       color: #939094;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
     .stat-val-income {
       color: #A8DB67;
       font-size: 14px;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 4px;
     }
     .stat-val-expense {
       color: #FFB4AB;
       font-size: 14px;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 4px;
     }
-    .chart-card {
-      background-color: #1D1B20;
-      border: 1px solid #44474E;
-      border-radius: 20px;
-      padding: 16px;
+
+    /* Wallets Scroll */
+    .wallets-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
       margin-bottom: 16px;
+      scrollbar-width: none;
     }
-    .chart-card h2 {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-    .empty-state {
-      text-align: center;
-      padding: 30px 20px;
-      color: #939094;
-      font-size: 13px;
+    .wallets-scroll::-webkit-scrollbar { display: none; }
+    .wallet-pill {
       background: #1D1B20;
-      border: 1px dashed #44474E;
-      border-radius: 18px;
-      margin-top: 8px;
+      border: 1px solid #44474E;
+      border-radius: 16px;
+      padding: 10px 14px;
+      min-width: 120px;
+      flex-shrink: 0;
     }
+    .wallet-name {
+      font-size: 11px;
+      color: #939094;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wallet-val { font-size: 14px; color: #E2E2E6; font-weight: 700; margin-top: 4px; }
+
+    /* Transactions */
     .tx-item {
       background-color: #1D1B20;
       border: 1px solid #44474E;
@@ -129,38 +183,132 @@
       align-items: center;
       margin-bottom: 10px;
     }
-    .tx-title {
-      font-weight: 600;
-      font-size: 14px;
-      color: #E2E2E6;
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .tx-meta {
-      font-size: 11px;
-      color: #939094;
-      margin-top: 3px;
+    .tx-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #25292D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .tx-amount-inc {
-      font-weight: 700;
-      color: #A8DB67;
-      font-size: 14px;
+    .tx-icon-box svg {
+      width: 20px;
+      height: 20px;
+      fill: #D0BCFF;
     }
-    .tx-amount-exp {
-      font-weight: 700;
-      color: #FFB4AB;
-      font-size: 14px;
-    }
+    .tx-title { font-weight: 600; font-size: 14px; color: #E2E2E6; }
+    .tx-meta { font-size: 11px; color: #939094; margin-top: 3px; }
+    .tx-amount-inc { font-weight: 700; color: #A8DB67; font-size: 14px; }
+    .tx-amount-exp { font-weight: 700; color: #FFB4AB; font-size: 14px; }
     .btn-delete {
       background: none;
       border: none;
       color: #FFB4AB;
-      font-size: 14px;
+      font-size: 16px;
       margin-left: 12px;
       cursor: pointer;
-      padding: 4px;
+      display: flex;
+      align-items: center;
     }
+
+    /* Graphiques */
+    .chart-card {
+      background-color: #1D1B20;
+      border: 1px solid #44474E;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Recherche & Filtres */
+    .search-container {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-container svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      fill: #939094;
+    }
+    .search-box {
+      width: 100%;
+      background: #1D1B20;
+      border: 1px solid #44474E;
+      border-radius: 14px;
+      padding: 12px 14px 12px 42px;
+      color: #E2E2E6;
+      font-size: 14px;
+      outline: none;
+    }
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: #25292D;
+      border: 1px solid #44474E;
+      color: #C4C6CF;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: #D0BCFF;
+      color: #381E72;
+      font-weight: 700;
+      border-color: #D0BCFF;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(29, 27, 32, 0.95);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid #44474E;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 0 max(16px, env(safe-area-inset-bottom)) 0;
+      z-index: 90;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #939094;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      gap: 4px;
+    }
+    .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
+    .nav-item.active { color: #D0BCFF; }
+
+    /* FAB */
     .fab {
       position: fixed;
-      bottom: max(24px, env(safe-area-inset-bottom));
+      bottom: max(78px, env(safe-area-inset-bottom, 20px) + 60px);
       right: 20px;
       width: 56px;
       height: 56px;
@@ -168,21 +316,24 @@
       background-color: #D0BCFF;
       color: #381E72;
       border: none;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: bold;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 6px 16px rgba(208, 188, 255, 0.4);
       cursor: pointer;
+      z-index: 80;
     }
-    /* Modal */
+    .fab svg { width: 24px; height: 24px; fill: #381E72; }
+
+    /* Modales */
     .modal {
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(5px);
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
       align-items: flex-end;
       z-index: 100;
     }
@@ -194,9 +345,7 @@
       padding: 24px 20px max(24px, env(safe-area-inset-bottom)) 20px;
       border: 1px solid #44474E;
     }
-    .input-group {
-      margin-bottom: 14px;
-    }
+    .input-group { margin-bottom: 14px; }
     .input-group label {
       display: block;
       font-size: 11px;
@@ -226,58 +375,168 @@
       margin-top: 10px;
       cursor: pointer;
     }
+    .btn-export {
+      background: #25292D;
+      border: 1px solid #44474E;
+      color: #D0BCFF;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-export svg { width: 16px; height: 16px; fill: #D0BCFF; }
   </style>
 </head>
 <body>
 
+  <!-- En-tête -->
   <div class="header">
-    <div>
-      <span>TABLEAU DE BORD</span>
-      <h1>MoniMada</h1>
+    <div class="profile-badge" onclick="openProfileModal()">
+      <img id="avatarDisplay" class="avatar-img" src="" alt="Profil">
+      <div class="profile-info">
+        <span>COMPTE PERSONNEL</span>
+        <h1 id="userNameDisplay">Fabio</h1>
+      </div>
     </div>
-    <div style="font-size: 12px; background:#25292D; border:1px solid #44474E; padding:6px 12px; border-radius:12px; color:#D0BCFF; font-weight:bold;">
+    <div class="badge-currency">
       Ariary (Ar)
     </div>
   </div>
 
-  <!-- Balance Card -->
-  <div class="card">
-    <div class="balance-label">Solde total disponible</div>
-    <div class="balance-amount" id="totalBalance">0 <small>Ar</small></div>
-    <div class="stats-row">
-      <div class="stat-box">
-        <div class="stat-label">REVENUS</div>
-        <div class="stat-val-income" id="totalIncome">+0 Ar</div>
+  <!-- VUES MULTIPLES -->
+  <div class="views-container">
+
+    <!-- 1. VUE TABLEAU DE BORD (ACCUEIL) -->
+    <div id="tab-dashboard" class="tab-content active">
+      <!-- Balance Card -->
+      <div class="card">
+        <div class="balance-label">Solde net disponible</div>
+        <div class="balance-amount" id="totalBalance">0 <small>Ar</small></div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">
+              <svg style="width:14px;height:14px;fill:#A8DB67;" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5z"/></svg>
+              REVENUS DU MOIS
+            </div>
+            <div class="stat-val-income" id="totalIncome">+0 Ar</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">
+              <svg style="width:14px;height:14px;fill:#FFB4AB;" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+              DÉPENSES DU MOIS
+            </div>
+            <div class="stat-val-expense" id="totalExpense">-0 Ar</div>
+          </div>
+        </div>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">DÉPENSES</div>
-        <div class="stat-val-expense" id="totalExpense">-0 Ar</div>
+
+      <!-- Soldes par opérateur -->
+      <h2 style="font-size:13px; color:#939094; margin-bottom:8px; font-weight:700; letter-spacing:0.5px;">SOLDES PAR OPÉRATEUR & PAIEMENT</h2>
+      <div class="wallets-scroll" id="walletsContainer"></div>
+
+      <!-- Dernières transactions -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 4px 10px 4px;">
+        <h2 style="font-size:16px; font-weight:700;">Dernières opérations</h2>
+        <span onclick="switchTab('history')" style="color:#D0BCFF; font-size:12px; font-weight:bold; cursor:pointer;">Voir tout</span>
+      </div>
+      <div id="recentTxList"></div>
+    </div>
+
+    <!-- 2. VUE ANALYSES & STATISTIQUES -->
+    <div id="tab-analytics" class="tab-content">
+      <h2 style="font-size:18px; font-weight:800; margin-bottom:14px;">Analyses Budgétaires</h2>
+
+      <div class="stats-row" style="margin-bottom:16px;">
+        <div class="stat-box">
+          <div class="stat-label">TAUX D'ÉPARGNE</div>
+          <div id="savingsRate" style="font-size:18px; font-weight:800; color:#D0BCFF; margin-top:4px;">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">DÉPENSE MOYENNE</div>
+          <div id="avgExpense" style="font-size:15px; font-weight:700; color:#FFB4AB; margin-top:4px;">0 Ar</div>
+        </div>
+      </div>
+
+      <!-- Répartition Dépenses -->
+      <div class="chart-card">
+        <h3 style="font-size:14px; font-weight:700; margin-bottom:12px;">Dépenses par catégorie</h3>
+        <div style="height: 190px; position: relative;">
+          <canvas id="expenseChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Répartition par Moyen de Paiement -->
+      <div class="chart-card">
+        <h3 style="font-size:14px; font-weight:700; margin-bottom:12px;">Utilisation des opérateurs</h3>
+        <div style="height: 180px; position: relative;">
+          <canvas id="paymentChart"></canvas>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Graphique -->
-  <div class="chart-card">
-    <h2>Répartition des Dépenses</h2>
-    <div style="height: 180px; position: relative;" id="chartContainer">
-      <canvas id="expenseChart"></canvas>
+    <!-- 3. VUE HISTORIQUE COMPLET & RECHERCHE -->
+    <div id="tab-history" class="tab-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:18px; font-weight:800;">Historique complet</h2>
+        <button class="btn-export" onclick="exportToCSV()">
+          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Exporter CSV
+        </button>
+      </div>
+
+      <!-- Recherche avec icône SVG -->
+      <div class="search-container">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" class="search-box" id="searchInput" placeholder="Rechercher par intitulé, montant, opérateur..." oninput="filterTransactions()">
+      </div>
+
+      <!-- Filtres -->
+      <div class="filter-chips">
+        <div class="chip active" onclick="setCategoryFilter('ALL', this)">Tous</div>
+        <div class="chip" onclick="setCategoryFilter('Alimentation', this)">Alimentation</div>
+        <div class="chip" onclick="setCategoryFilter('Transport', this)">Transport</div>
+        <div class="chip" onclick="setCategoryFilter('JIRAMA', this)">JIRAMA</div>
+        <div class="chip" onclick="setCategoryFilter('Logement', this)">Logement</div>
+        <div class="chip" onclick="setCategoryFilter('Loisirs', this)">Loisirs</div>
+        <div class="chip" onclick="setCategoryFilter('Salaire', this)">Revenus / Salaire</div>
+      </div>
+
+      <div id="fullHistoryList"></div>
     </div>
+
   </div>
 
-  <!-- Transactions -->
-  <h2 style="font-size: 16px; margin-bottom: 12px;">Transactions enregistrées</h2>
-  <div id="transactionList"></div>
-  <div style="height: 80px;"></div>
+  <!-- BOUTON AJOUTER (FAB avec icône SVG) -->
+  <button class="fab" onclick="openAddModal()">
+    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+  </button>
 
-  <!-- Bouton Ajouter -->
-  <button class="fab" onclick="openModal()">+</button>
+  <!-- BARRE DE NAVIGATION EN BAS -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Accueil</span>
+    </div>
+    <div class="nav-item" id="nav-analytics" onclick="switchTab('analytics')">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+      <span>Analyses</span>
+    </div>
+    <div class="nav-item" id="nav-history" onclick="switchTab('history')">
+      <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+      <span>Historique</span>
+    </div>
+  </nav>
 
-  <!-- Modal Nouvelle Transaction -->
+  <!-- MODAL AJOUT TRANSACTION -->
   <div class="modal" id="addModal">
     <div class="modal-content">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 style="font-size: 18px; font-weight:bold;">Nouvelle Transaction</h3>
-        <span onclick="closeModal()" style="font-size:24px; cursor:pointer; color:#939094;">&times;</span>
+        <h3 style="font-size:18px; font-weight:bold;">Nouvelle Opération</h3>
+        <span onclick="closeAddModal()" style="font-size:24px; cursor:pointer; color:#939094;">&times;</span>
       </div>
       <form id="txForm" onsubmit="handleSave(event)">
         <div class="input-group">
@@ -293,7 +552,7 @@
         </div>
         <div class="input-group">
           <label>LIBELLÉ / INTITULÉ</label>
-          <input type="text" id="txTitle" placeholder="Ex: Courses, Facture JIRAMA, Salaire..." required>
+          <input type="text" id="txTitle" placeholder="Ex: Courses, Frais taxi, Loyer..." required>
         </div>
         <div class="input-group">
           <label>CATÉGORIE</label>
@@ -309,7 +568,7 @@
           </select>
         </div>
         <div class="input-group">
-          <label>MOYEN DE PAIEMENT</label>
+          <label>MOYEN DE PAIEMENT / OPÉRATEUR</label>
           <select id="txPayment">
             <option value="MVola">MVola</option>
             <option value="Orange Money">Orange Money</option>
@@ -324,18 +583,107 @@
     </div>
   </div>
 
+  <!-- MODAL PROFIL -->
+  <div class="modal" id="profileModal">
+    <div class="modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="font-size:18px; font-weight:bold;">Mon Profil</h3>
+        <span onclick="closeProfileModal()" style="font-size:24px; cursor:pointer; color:#939094;">&times;</span>
+      </div>
+      <form onsubmit="handleSaveProfile(event)">
+        <div style="text-align:center; margin-bottom:16px;">
+          <img id="avatarPreview" class="avatar-img" style="width:76px; height:76px; margin-bottom:8px;" src="" alt="Aperçu">
+          <br>
+          <label style="font-size:12px; color:#D0BCFF; font-weight:bold; cursor:pointer; text-decoration:underline;">
+            Changer ma photo
+            <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="previewImage(event)">
+          </label>
+        </div>
+        <div class="input-group">
+          <label>VOTRE PRÉNOM / NOM</label>
+          <input type="text" id="profileNameInput" placeholder="Votre prénom" required>
+        </div>
+        <button type="submit" class="btn-submit">Enregistrer les modifications</button>
+      </form>
+    </div>
+  </div>
+
   <script>
-    // Chargement des données réelles stockées sur l'appareil (vide par défaut)
     let transactions = JSON.parse(localStorage.getItem('monimada_real_txs') || '[]');
-    let chart = null;
+    let userProfile = JSON.parse(localStorage.getItem('monimada_profile') || '{"name":"Fabio", "avatar":""}');
+    let selectedCategory = 'ALL';
+    let expenseChartInstance = null;
+    let paymentChartInstance = null;
+
+    // Icônes vectorielles par catégorie
+    const categoryIcons = {
+      'Alimentation': '<svg viewBox="0 0 24 24"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1 1H2c-.55 0-1-.45-1-1zm15.03-7c0-8-15.03-8-15.03 0h15.03z"/></svg>',
+      'Transport': '<svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>',
+      'Logement': '<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>',
+      'JIRAMA': '<svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>',
+      'Loisirs': '<svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>',
+      'Santé': '<svg viewBox="0 0 24 24"><path d="M19 10.5h-4.5V6h-5v4.5H5v5h4.5V20h5v-4.5H19z"/></svg>',
+      'Salaire': '<svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>',
+      'Autre': '<svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>'
+    };
 
     function formatAriary(amount) {
       return new Intl.NumberFormat('fr-FR').format(amount) + ' Ar';
     }
 
+    // Gestion du Profil
+    function initProfile() {
+      document.getElementById('userNameDisplay').innerText = userProfile.name || 'Fabio';
+      const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+      const src = userProfile.avatar || defaultAvatar;
+      document.getElementById('avatarDisplay').src = src;
+      document.getElementById('avatarPreview').src = src;
+    }
+
+    function openProfileModal() {
+      document.getElementById('profileNameInput').value = userProfile.name || 'Fabio';
+      document.getElementById('profileModal').style.display = 'flex';
+    }
+    function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; }
+
+    function previewImage(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          userProfile.avatar = event.target.result;
+          document.getElementById('avatarPreview').src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      userProfile.name = document.getElementById('profileNameInput').value;
+      localStorage.setItem('monimada_profile', JSON.stringify(userProfile));
+      initProfile();
+      closeProfileModal();
+    }
+
+    // Changement d'onglets
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.getElementById('nav-' + tabId).classList.add('active');
+
+      if (tabId === 'analytics') updateAnalytics();
+      if (tabId === 'history') filterTransactions();
+    }
+
+    // Sauvegarde & Suppression
     function saveData() {
       localStorage.setItem('monimada_real_txs', JSON.stringify(transactions));
-      render();
+      renderDashboard();
+      if (document.getElementById('tab-analytics').classList.contains('active')) updateAnalytics();
+      if (document.getElementById('tab-history').classList.contains('active')) filterTransactions();
     }
 
     function deleteTransaction(id) {
@@ -343,68 +691,115 @@
       saveData();
     }
 
-    function render() {
+    // Rendu Dashboard
+    function renderDashboard() {
       let inc = 0, exp = 0;
-      const listEl = document.getElementById('transactionList');
-      listEl.innerHTML = '';
+      const wallets = { 'MVola': 0, 'Orange Money': 0, 'Airtel Money': 0, 'Espèces': 0, 'Virement': 0, 'Carte': 0 };
 
-      if (transactions.length === 0) {
-        listEl.innerHTML = `
-          <div class="empty-state">
-            Aucune transaction pour le moment.<br>
-            Appuyez sur le bouton <strong>+</strong> pour enregistrer votre première dépense ou revenu.
-          </div>
-        `;
-      } else {
-        transactions.forEach((tx) => {
-          if (tx.type === 'INCOME') inc += Number(tx.amount);
-          else exp += Number(tx.amount);
-
-          const row = document.createElement('div');
-          row.className = 'tx-item';
-          row.innerHTML = `
-            <div>
-              <div class="tx-title">${tx.title}</div>
-              <div class="tx-meta">${tx.category} • ${tx.payment} • ${new Date(tx.date).toLocaleDateString('fr-FR')}</div>
-            </div>
-            <div style="display:flex; align-items:center;">
-              <div class="${tx.type === 'INCOME' ? 'tx-amount-inc' : 'tx-amount-exp'}">
-                ${tx.type === 'INCOME' ? '+' : '-'}${formatAriary(tx.amount)}
-              </div>
-              <button class="btn-delete" onclick="deleteTransaction(${tx.id})" title="Supprimer">✕</button>
-            </div>
-          `;
-          listEl.appendChild(row);
-        });
-      }
+      transactions.forEach(tx => {
+        const amt = Number(tx.amount);
+        if (tx.type === 'INCOME') {
+          inc += amt;
+          wallets[tx.payment] = (wallets[tx.payment] || 0) + amt;
+        } else {
+          exp += amt;
+          wallets[tx.payment] = (wallets[tx.payment] || 0) - amt;
+        }
+      });
 
       const balance = inc - exp;
       document.getElementById('totalBalance').innerHTML = new Intl.NumberFormat('fr-FR').format(balance) + ' <small>Ar</small>';
       document.getElementById('totalIncome').innerText = '+' + formatAriary(inc);
       document.getElementById('totalExpense').innerText = '-' + formatAriary(exp);
 
-      updateChart();
-    }
-
-    function updateChart() {
-      const expenses = transactions.filter(t => t.type === 'EXPENSE');
-      const catTotals = {};
-      expenses.forEach(e => {
-        catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount);
+      // Portefeuilles
+      const walletsEl = document.getElementById('walletsContainer');
+      walletsEl.innerHTML = '';
+      Object.keys(wallets).forEach(w => {
+        const div = document.createElement('div');
+        div.className = 'wallet-pill';
+        div.innerHTML = `
+          <div class="wallet-name">
+            <svg style="width:12px;height:12px;fill:#D0BCFF;" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            ${w}
+          </div>
+          <div class="wallet-val" style="color: ${wallets[w] >= 0 ? '#E2E2E6' : '#FFB4AB'}">${formatAriary(wallets[w])}</div>
+        `;
+        walletsEl.appendChild(div);
       });
 
-      const labels = Object.keys(catTotals);
-      const data = Object.values(catTotals);
+      // Récents
+      const recentEl = document.getElementById('recentTxList');
+      recentEl.innerHTML = '';
+      const recent = transactions.slice(0, 4);
 
-      if (chart) chart.destroy();
-      const ctx = document.getElementById('expenseChart').getContext('2d');
-      chart = new Chart(ctx, {
+      if (recent.length === 0) {
+        recentEl.innerHTML = `
+          <div style="text-align:center; padding:24px; color:#939094; font-size:13px; background:#1D1B20; border:1px dashed #44474E; border-radius:18px;">
+            Aucune opération récente.<br>Touchez le bouton <strong>+</strong> pour ajouter votre première dépense.
+          </div>
+        `;
+      } else {
+        recent.forEach(tx => recentEl.appendChild(createTxRow(tx)));
+      }
+    }
+
+    function createTxRow(tx) {
+      const icon = categoryIcons[tx.category] || categoryIcons['Autre'];
+      const row = document.createElement('div');
+      row.className = 'tx-item';
+      row.innerHTML = `
+        <div class="tx-left">
+          <div class="tx-icon-box">${icon}</div>
+          <div>
+            <div class="tx-title">${tx.title}</div>
+            <div class="tx-meta">${tx.category} • ${tx.payment} • ${new Date(tx.date).toLocaleDateString('fr-FR')}</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center;">
+          <div class="${tx.type === 'INCOME' ? 'tx-amount-inc' : 'tx-amount-exp'}">
+            ${tx.type === 'INCOME' ? '+' : '-'}${formatAriary(tx.amount)}
+          </div>
+          <button class="btn-delete" onclick="deleteTransaction(${tx.id})" title="Supprimer">
+            <svg style="width:16px;height:16px;fill:#FFB4AB;" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+      `;
+      return row;
+    }
+
+    // Vue Analyses
+    function updateAnalytics() {
+      let inc = 0, exp = 0, expCount = 0;
+      const catTotals = {}, payTotals = {};
+
+      transactions.forEach(tx => {
+        const amt = Number(tx.amount);
+        if (tx.type === 'INCOME') {
+          inc += amt;
+        } else {
+          exp += amt;
+          expCount++;
+          catTotals[tx.category] = (catTotals[tx.category] || 0) + amt;
+          payTotals[tx.payment] = (payTotals[tx.payment] || 0) + amt;
+        }
+      });
+
+      const rate = inc > 0 ? Math.max(0, Math.round(((inc - exp) / inc) * 100)) : 0;
+      document.getElementById('savingsRate').innerText = rate + '%';
+      document.getElementById('avgExpense').innerText = expCount > 0 ? formatAriary(Math.round(exp / expCount)) : '0 Ar';
+
+      // Graphique Catégories
+      if (expenseChartInstance) expenseChartInstance.destroy();
+      const ctx1 = document.getElementById('expenseChart').getContext('2d');
+      const catLabels = Object.keys(catTotals);
+      expenseChartInstance = new Chart(ctx1, {
         type: 'doughnut',
         data: {
-          labels: labels.length ? labels : ['Aucune dépense'],
+          labels: catLabels.length ? catLabels : ['Aucune dépense'],
           datasets: [{
-            data: data.length ? data : [1],
-            backgroundColor: labels.length ? ['#D0BCFF', '#A8DB67', '#FFB4AB', '#FFD966', '#70D6FF', '#FF8FAB'] : ['#25292D'],
+            data: catLabels.length ? Object.values(catTotals) : [1],
+            backgroundColor: catLabels.length ? ['#D0BCFF', '#A8DB67', '#FFB4AB', '#FFD966', '#70D6FF', '#FF8FAB'] : ['#25292D'],
             borderWidth: 0
           }]
         },
@@ -414,10 +809,82 @@
           plugins: { legend: { position: 'right', labels: { color: '#C4C6CF', font: { size: 11 } } } }
         }
       });
+
+      // Graphique Opérateurs
+      if (paymentChartInstance) paymentChartInstance.destroy();
+      const ctx2 = document.getElementById('paymentChart').getContext('2d');
+      const payLabels = Object.keys(payTotals);
+      paymentChartInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: payLabels.length ? payLabels : ['Aucun'],
+          datasets: [{
+            label: 'Dépenses',
+            data: payLabels.length ? Object.values(payTotals) : [0],
+            backgroundColor: '#D0BCFF',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: '#939094', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#939094', font: { size: 9 } }, grid: { color: '#25292D' } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
     }
 
-    function openModal() { document.getElementById('addModal').style.display = 'flex'; }
-    function closeModal() { document.getElementById('addModal').style.display = 'none'; }
+    // Filtres & Recherche
+    function setCategoryFilter(cat, el) {
+      selectedCategory = cat;
+      document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      filterTransactions();
+    }
+
+    function filterTransactions() {
+      const search = (document.getElementById('searchInput').value || '').toLowerCase();
+      const listEl = document.getElementById('fullHistoryList');
+      listEl.innerHTML = '';
+
+      const filtered = transactions.filter(t => {
+        const matchesCat = (selectedCategory === 'ALL' || t.category === selectedCategory);
+        const matchesSearch = t.title.toLowerCase().includes(search) || t.payment.toLowerCase().includes(search);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:30px; color:#939094; font-size:13px;">Aucun résultat correspondant.</div>';
+      } else {
+        filtered.forEach(tx => listEl.appendChild(createTxRow(tx)));
+      }
+    }
+
+    // Export CSV
+    function exportToCSV() {
+      if (transactions.length === 0) {
+        alert('Aucune transaction à exporter.');
+        return;
+      }
+      let csv = 'Date,Titre,Type,Categorie,Paiement,Montant (Ar)\n';
+      transactions.forEach(t => {
+        csv += `"${new Date(t.date).toLocaleDateString('fr-FR')}","${t.title}","${t.type}","${t.category}","${t.payment}",${t.amount}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MoniMada_Releve_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    // Modale Ajout
+    function openAddModal() { document.getElementById('addModal').style.display = 'flex'; }
+    function closeAddModal() { document.getElementById('addModal').style.display = 'none'; }
 
     function handleSave(e) {
       e.preventDefault();
@@ -433,13 +900,12 @@
       });
 
       saveData();
-      closeModal();
+      closeAddModal();
       document.getElementById('txForm').reset();
     }
 
-    // Réinitialise l'ancien cache de test si présent
-    localStorage.removeItem('monimada_txs');
-    render();
+    initProfile();
+    renderDashboard();
   </script>
 </body>
 </html>

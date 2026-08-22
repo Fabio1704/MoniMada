@@ -61,7 +61,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* SPLASH SCREEN */
+    /* SPLASH SCREEN & LOADER */
     #splashScreen {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -119,7 +119,7 @@
     .brand-logo-badge {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       cursor: pointer;
     }
     .avatar-wrapper {
@@ -209,7 +209,7 @@
     .action-icon-circle svg { width: 22px; height: 22px; fill: currentColor; }
     .action-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
 
-    /* SPENDING OVERVIEW */
+    /* APERÇU DES FINANCES (AVEC SÉLECTEUR DEPENSES / REVENUS / TOUT) */
     .section-card {
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
@@ -218,15 +218,41 @@
       margin-bottom: 22px;
       box-shadow: 0 6px 18px rgba(0,0,0,0.06);
     }
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .section-title { font-size: 15px; font-weight: 800; color: var(--text-main); }
+    
+    .filter-pills-row {
+      display: flex;
+      background: var(--card-inner);
+      padding: 3px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-subtle);
+    }
+    .filter-pill {
+      flex: 1;
+      text-align: center;
+      padding: 6px 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-pill.active {
+      background: var(--card-bg);
+      color: var(--accent-neon);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
     .spending-layout { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
     .donut-container { position: relative; width: 125px; height: 125px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
     .donut-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .donut-center-text { position: absolute; text-align: center; pointer-events: none; }
     .donut-center-text .spent-val { font-size: 12px; font-weight: 800; color: var(--text-main); }
     .donut-center-text .spent-label { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
-    .spending-legend { flex-grow: 1; display: flex; flex-direction: column; gap: 10px; }
+    .spending-legend { flex-grow: 1; display: flex; flex-direction: column; gap: 8px; }
     .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
     .legend-left { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-weight: 600; }
     .legend-color-dot { width: 9px; height: 9px; border-radius: 50%; }
@@ -395,12 +421,20 @@
         </div>
       </div>
 
-      <!-- SPENDING OVERVIEW CARD -->
+      <!-- APERÇU FINANCIER DYNAMIQUE (DÉPENSES OU REVENUS OU GLOBAL) -->
       <div class="section-card">
         <div class="section-header">
-          <div class="section-title" id="txtSpendingOverview">Aperçu des Dépenses</div>
+          <div class="section-title" id="txtSpendingOverview">Aperçu Analytique</div>
           <span style="font-size:11px;color:var(--accent-neon);font-weight:bold;">Ce mois</span>
         </div>
+
+        <!-- Onglets Filtres : Dépenses / Revenus / Tout -->
+        <div class="filter-pills-row">
+          <div class="filter-pill active pressable" id="pill-all" onclick="setOverviewFilter('ALL')">Tous Flux</div>
+          <div class="filter-pill pressable" id="pill-expense" onclick="setOverviewFilter('EXPENSE')">Dépenses</div>
+          <div class="filter-pill pressable" id="pill-income" onclick="setOverviewFilter('INCOME')">Revenus</div>
+        </div>
+
         <div class="spending-layout">
           <div class="donut-container">
             <svg class="donut-svg" viewBox="0 0 36 36">
@@ -409,7 +443,7 @@
             </svg>
             <div class="donut-center-text">
               <div class="spent-val" id="donutTotalAmount">0 Ar</div>
-              <div class="spent-label" id="txtSpentTotal">Dépensé</div>
+              <div class="spent-label" id="donutSubLabel">Total Flux</div>
             </div>
           </div>
           <div class="spending-legend" id="spendingLegendList"></div>
@@ -607,7 +641,7 @@
         </div>
         <div class="input-group">
           <label id="lblDesc">DESCRIPTION / LIBELLÉ</label>
-          <input type="text" id="modalDesc" placeholder="Ex: Salaire, Virement reçu, Courses, JIRAMA..." required>
+          <input type="text" id="modalDesc" placeholder="Ex: Salaire, Virement, Courses, JIRAMA..." required>
         </div>
         <div class="input-group">
           <label id="lblCat">CATÉGORIE</label>
@@ -655,6 +689,7 @@
     let cardData = JSON.parse(localStorage.getItem('monimada_card') || '{"number":"**** **** **** 2859", "expiry":"28/28", "pin":"1234", "locked":false, "limit":3000000}');
     let currentLang = localStorage.getItem('monimada_lang') || 'FR';
     let isDark = localStorage.getItem('monimada_theme') !== 'LIGHT';
+    let currentFilter = 'ALL'; // 'ALL', 'EXPENSE', 'INCOME'
     let displayedBalance = 0;
 
     const categoryColors = {
@@ -678,17 +713,17 @@
       setTimeout(() => {
         progress.style.width = '65%';
         status.innerText = currentLang === 'FR' ? 'Synchronisation du portefeuille...' : 'Syncing wallet data...';
-      }, 300);
+      }, 250);
 
       setTimeout(() => {
         progress.style.width = '100%';
         status.innerText = currentLang === 'FR' ? 'Accès autorisé.' : 'Access granted.';
-      }, 900);
+      }, 800);
 
       setTimeout(() => {
         splash.classList.add('hide');
         renderSpendingOverview();
-      }, 1300);
+      }, 1200);
     }
 
     function animateCounter(targetAmount) {
@@ -769,8 +804,7 @@
       document.getElementById('lblSend').innerText = isFr ? 'Envoyer' : 'Send';
       document.getElementById('lblTransfer').innerText = isFr ? 'Transférer' : 'Transfer';
       document.getElementById('lblMore').innerText = isFr ? 'Carte' : 'More';
-      document.getElementById('txtSpendingOverview').innerText = isFr ? 'Aperçu des Dépenses' : 'Spending Overview';
-      document.getElementById('txtSpentTotal').innerText = isFr ? 'Dépensé' : 'Spent';
+      document.getElementById('txtSpendingOverview').innerText = isFr ? 'Aperçu Analytique' : 'Financial Breakdown';
       document.getElementById('txtQuickActions').innerText = isFr ? 'Actions Rapides' : 'Quick Actions';
       document.getElementById('txtPayBills').innerText = isFr ? 'Paiement Factures' : 'Pay Bills';
       document.getElementById('txtMobileRecharge').innerText = isFr ? 'Recharge Mobile' : 'Mobile Recharge';
@@ -789,9 +823,17 @@
       document.getElementById('txtAllTx').innerText = isFr ? 'Historique Complet' : 'All Transactions';
       document.getElementById('btnExport').innerText = isFr ? 'Exporter CSV' : 'Export CSV';
       document.getElementById('txtProfileSettings').innerText = isFr ? 'Profil & Paramètres' : 'Profile Settings';
-      document.getElementById('txtChangeAvatar').innerHTML = `<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;"><path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg> ${isFr ? 'Changer la photo de profil' : 'Change Profile Picture'}`;
       document.getElementById('lblFullName').innerText = isFr ? 'NOM ET PRÉNOM' : 'FULL NAME';
       document.getElementById('btnSaveProfile').innerText = isFr ? 'Enregistrer les modifications' : 'Save Profile';
+      renderSpendingOverview();
+    }
+
+    function setOverviewFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      if (filter === 'ALL') document.getElementById('pill-all').classList.add('active');
+      if (filter === 'EXPENSE') document.getElementById('pill-expense').classList.add('active');
+      if (filter === 'INCOME') document.getElementById('pill-income').classList.add('active');
       renderSpendingOverview();
     }
 
@@ -887,7 +929,7 @@
       if (tabKey === 'card') renderRecentTransactions();
     }
 
-    // CALCUL DU SOLDE ET RENDU SYNCHRONE
+    // CALCUL ET RENDU GLOBAL DU WALLET
     function renderAll() {
       let inc = 0, exp = 0;
       transactions.forEach(t => {
@@ -941,85 +983,115 @@
       });
     }
 
+    // ========================================================
+    // APERÇU FINANCIER COMPLET & INTELLIGENT
+    // ========================================================
     function renderSpendingOverview() {
-      const expenses = transactions.filter(t => t.type === 'EXPENSE');
-      const catTotals = { 'Shopping': 0, 'Food': 0, 'Travel': 0, 'Entertainment': 0, 'JIRAMA': 0 };
+      let filteredTxs = transactions;
+      if (currentFilter === 'EXPENSE') {
+        filteredTxs = transactions.filter(t => t.type === 'EXPENSE');
+      } else if (currentFilter === 'INCOME') {
+        filteredTxs = transactions.filter(t => t.type === 'INCOME');
+      }
+
+      const catTotals = {
+        'Salary': 0,
+        'Shopping': 0,
+        'Food': 0,
+        'Travel': 0,
+        'Entertainment': 0,
+        'JIRAMA': 0
+      };
       
-      let totalExp = 0;
-      expenses.forEach(e => {
-        const cat = catTotals.hasOwnProperty(e.category) ? e.category : 'Shopping';
-        catTotals[cat] += Number(e.amount) || 0;
-        totalExp += Number(e.amount) || 0;
+      let totalAmount = 0;
+      filteredTxs.forEach(t => {
+        const cat = catTotals.hasOwnProperty(t.category) ? t.category : (t.type === 'INCOME' ? 'Salary' : 'Shopping');
+        const val = Number(t.amount) || 0;
+        catTotals[cat] += val;
+        totalAmount += val;
       });
 
       const donutVal = document.getElementById('donutTotalAmount');
-      if (donutVal) donutVal.innerText = totalExp > 0 ? formatAr(totalExp) : '0 Ar';
-
-      const svgSegmentsEl = document.getElementById('donutSvgSegments');
-      if (!svgSegmentsEl) return;
-      svgSegmentsEl.innerHTML = '';
-
-      let cumulativeOffset = 0;
-      const categories = Object.keys(catTotals);
-
-      if (totalExp > 0) {
-        categories.forEach(cat => {
-          const val = catTotals[cat];
-          if (val > 0) {
-            const percentage = (val / totalExp) * 100;
-            const strokeDasharray = `${percentage} ${100 - percentage}`;
-            const strokeDashoffset = -cumulativeOffset;
-            const color = categoryColors[cat] || '#00F0B5';
-
-            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            circle.setAttribute('cx', '18');
-            circle.setAttribute('cy', '18');
-            circle.setAttribute('r', '15.915');
-            circle.setAttribute('fill', 'transparent');
-            circle.setAttribute('stroke', color);
-            circle.setAttribute('stroke-width', '3.8');
-            circle.setAttribute('stroke-dasharray', strokeDasharray);
-            circle.setAttribute('stroke-dashoffset', strokeDashoffset);
-            svgSegmentsEl.appendChild(circle);
-
-            cumulativeOffset += percentage;
-          }
-        });
-      } else {
-        const emptyCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        emptyCircle.setAttribute('cx', '18');
-        emptyCircle.setAttribute('cy', '18');
-        emptyCircle.setAttribute('r', '15.915');
-        emptyCircle.setAttribute('fill', 'transparent');
-        emptyCircle.setAttribute('stroke', isDark ? '#1F2836' : '#E2E8F0');
-        emptyCircle.setAttribute('stroke-width', '3.5');
-        svgSegmentsEl.appendChild(emptyCircle);
+      const donutSub = document.getElementById('donutSubLabel');
+      if (donutVal) donutVal.innerText = totalAmount > 0 ? formatAr(totalAmount) : '0 Ar';
+      
+      if (donutSub) {
+        if (currentFilter === 'ALL') donutSub.innerText = currentLang === 'FR' ? 'Total Flux' : 'Total Flow';
+        else if (currentFilter === 'EXPENSE') donutSub.innerText = currentLang === 'FR' ? 'Dépenses' : 'Spent';
+        else donutSub.innerText = currentLang === 'FR' ? 'Revenus' : 'Income';
       }
 
+      // 1. Dessin de l'anneau SVG
+      const svgSegmentsEl = document.getElementById('donutSvgSegments');
+      if (svgSegmentsEl) {
+        svgSegmentsEl.innerHTML = '';
+        let cumulativeOffset = 0;
+        const categories = Object.keys(catTotals);
+
+        if (totalAmount > 0) {
+          categories.forEach(cat => {
+            const val = catTotals[cat];
+            if (val > 0) {
+              const percentage = (val / totalAmount) * 100;
+              const strokeDasharray = `${percentage} ${100 - percentage}`;
+              const strokeDashoffset = -cumulativeOffset;
+              const color = categoryColors[cat] || '#00F0B5';
+
+              const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              circle.setAttribute('cx', '18');
+              circle.setAttribute('cy', '18');
+              circle.setAttribute('r', '15.915');
+              circle.setAttribute('fill', 'transparent');
+              circle.setAttribute('stroke', color);
+              circle.setAttribute('stroke-width', '3.8');
+              circle.setAttribute('stroke-dasharray', strokeDasharray);
+              circle.setAttribute('stroke-dashoffset', strokeDashoffset);
+              svgSegmentsEl.appendChild(circle);
+
+              cumulativeOffset += percentage;
+            }
+          });
+        } else {
+          const emptyCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          emptyCircle.setAttribute('cx', '18');
+          emptyCircle.setAttribute('cy', '18');
+          emptyCircle.setAttribute('r', '15.915');
+          emptyCircle.setAttribute('fill', 'transparent');
+          emptyCircle.setAttribute('stroke', isDark ? '#1F2836' : '#E2E8F0');
+          emptyCircle.setAttribute('stroke-width', '3.5');
+          svgSegmentsEl.appendChild(emptyCircle);
+        }
+      }
+
+      // 2. Légende dynamique
       const legendEl = document.getElementById('spendingLegendList');
-      if (!legendEl) return;
-      legendEl.innerHTML = '';
+      if (legendEl) {
+        legendEl.innerHTML = '';
+        const catLabelsFR = { 'Salary': 'Revenus & Salaire', 'Shopping': 'Shopping & Achats', 'Food': 'Alimentation & Resto', 'Travel': 'Transport', 'Entertainment': 'Loisirs', 'JIRAMA': 'Factures & Eau' };
+        const catLabelsEN = { 'Salary': 'Income & Salary', 'Shopping': 'Shopping', 'Food': 'Food & Drinks', 'Travel': 'Travel', 'Entertainment': 'Entertainment', 'JIRAMA': 'Bills' };
+        const labels = currentLang === 'FR' ? catLabelsFR : catLabelsEN;
 
-      const catLabelsFR = { 'Shopping': 'Shopping', 'Food': 'Alimentation', 'Travel': 'Transport', 'Entertainment': 'Loisirs', 'JIRAMA': 'Factures' };
-      const catLabelsEN = { 'Shopping': 'Shopping', 'Food': 'Food & Drinks', 'Travel': 'Travel', 'Entertainment': 'Entertainment', 'JIRAMA': 'Bills' };
-      const labels = currentLang === 'FR' ? catLabelsFR : catLabelsEN;
+        const categories = Object.keys(catTotals);
+        categories.forEach(cat => {
+          const val = catTotals[cat];
+          const pct = totalAmount > 0 ? Math.round((val / totalAmount) * 100) : 0;
+          const color = categoryColors[cat] || '#00F0B5';
 
-      categories.forEach(cat => {
-        const val = catTotals[cat];
-        const pct = totalExp > 0 ? Math.round((val / totalExp) * 100) : 0;
-        const color = categoryColors[cat] || '#00F0B5';
-
-        const item = document.createElement('div');
-        item.className = 'legend-item';
-        item.innerHTML = `
-          <div class="legend-left">
-            <div class="legend-color-dot" style="background:${color};"></div>
-            <span>${labels[cat] || cat}</span>
-          </div>
-          <div class="legend-percent">${pct}%</div>
-        `;
-        legendEl.appendChild(item);
-      });
+          // Affiche si le montant est > 0 ou si la catégorie est pertinente
+          if (totalAmount === 0 || val > 0 || (currentFilter === 'EXPENSE' && cat !== 'Salary') || (currentFilter === 'INCOME' && cat === 'Salary')) {
+            const item = document.createElement('div');
+            item.className = 'legend-item';
+            item.innerHTML = `
+              <div class="legend-left">
+                <div class="legend-color-dot" style="background:${color};"></div>
+                <span>${labels[cat] || cat}</span>
+              </div>
+              <div class="legend-percent">${pct}%</div>
+            `;
+            legendEl.appendChild(item);
+          }
+        });
+      }
     }
 
     function renderHistory() {
@@ -1089,7 +1161,6 @@
       setTimeout(() => m.style.display = 'none', 300);
     }
 
-    // AJOUT TRANSACTION SECURISE (REVENU OU DEPENSE)
     function handleTransactionSubmit(e) {
       e.preventDefault();
       const amount = parseFloat(document.getElementById('modalAmount').value);
@@ -1122,7 +1193,6 @@
       showNotification(notifTitle, notifMsg);
     }
 
-    // GESTION COMPRESSION ET SAUVEGARDE PHOTO DE PROFIL iOS
     function handleImageUpload(e) {
       const file = e.target.files[0];
       if (!file) return;

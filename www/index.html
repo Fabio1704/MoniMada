@@ -61,7 +61,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* SPLASH SCREEN & LOADER */
+    /* SPLASH SCREEN */
     #splashScreen {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -72,18 +72,17 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      transition: opacity 0.6s var(--ios-spring), transform 0.6s var(--ios-spring);
+      transition: opacity 0.5s var(--ios-spring), transform 0.5s var(--ios-spring);
     }
     #splashScreen.hide {
       opacity: 0;
       transform: scale(1.05);
       pointer-events: none;
     }
-
     .splash-logo-container {
       position: relative;
-      width: 130px;
-      height: 130px;
+      width: 120px;
+      height: 120px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -94,11 +93,11 @@
       0%, 100% { filter: drop-shadow(0 0 15px rgba(0, 240, 181, 0.3)); transform: scale(1); }
       50% { filter: drop-shadow(0 0 30px rgba(0, 240, 181, 0.6)); transform: scale(1.03); }
     }
-    .splash-logo-svg { width: 100px; height: 100px; }
-    .splash-title { font-size: 26px; font-weight: 900; color: #FFFFFF; margin-bottom: 4px; }
-    .splash-subtitle { font-size: 12px; font-weight: 600; letter-spacing: 2px; color: var(--accent-neon); text-transform: uppercase; margin-bottom: 36px; }
-    .splash-loader-bar { width: 170px; height: 4px; background: #1F2836; border-radius: 4px; overflow: hidden; position: relative; }
-    .splash-loader-progress { position: absolute; top: 0; left: 0; height: 100%; width: 0%; background: linear-gradient(90deg, #00A389, #00F0B5, #00D2FF); border-radius: 4px; box-shadow: 0 0 12px var(--accent-neon); transition: width 1.4s var(--ios-spring); }
+    .splash-logo-svg { width: 90px; height: 90px; }
+    .splash-title { font-size: 24px; font-weight: 900; color: #FFFFFF; margin-bottom: 4px; }
+    .splash-subtitle { font-size: 11px; font-weight: 600; letter-spacing: 2px; color: var(--accent-neon); text-transform: uppercase; margin-bottom: 30px; }
+    .splash-loader-bar { width: 160px; height: 4px; background: #1F2836; border-radius: 4px; overflow: hidden; position: relative; }
+    .splash-loader-progress { position: absolute; top: 0; left: 0; height: 100%; width: 0%; background: linear-gradient(90deg, #00A389, #00F0B5, #00D2FF); border-radius: 4px; box-shadow: 0 0 12px var(--accent-neon); transition: width 1.2s var(--ios-spring); }
     .splash-loading-text { font-size: 11px; color: var(--text-muted); margin-top: 14px; font-weight: 600; }
 
     .pressable {
@@ -123,17 +122,17 @@
       gap: 10px;
       cursor: pointer;
     }
-    .brand-icon-mini {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+    .avatar-wrapper {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-neon);
+      box-shadow: 0 0 12px var(--accent-glow);
+      overflow: hidden;
       background: var(--card-inner);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 10px var(--accent-glow);
+      flex-shrink: 0;
     }
+    .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
     .brand-text h1 { font-size: 16px; font-weight: 900; color: var(--text-main); line-height: 1.1; }
     .brand-text span { font-size: 10px; color: var(--accent-neon); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 
@@ -210,7 +209,7 @@
     .action-icon-circle svg { width: 22px; height: 22px; fill: currentColor; }
     .action-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
 
-    /* SPENDING OVERVIEW STYLES (100% GARANTI EN SVG ET GRAPHIQUE) */
+    /* SPENDING OVERVIEW */
     .section-card {
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
@@ -219,70 +218,19 @@
       margin-bottom: 22px;
       box-shadow: 0 6px 18px rgba(0,0,0,0.06);
     }
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .section-title { font-size: 15px; font-weight: 800; color: var(--text-main); }
-    
-    .spending-layout {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
-    .donut-container {
-      position: relative;
-      width: 125px;
-      height: 125px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .donut-svg {
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-    }
-    .donut-center-text {
-      position: absolute;
-      text-align: center;
-      pointer-events: none;
-    }
+    .spending-layout { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .donut-container { position: relative; width: 125px; height: 125px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .donut-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .donut-center-text { position: absolute; text-align: center; pointer-events: none; }
     .donut-center-text .spent-val { font-size: 12px; font-weight: 800; color: var(--text-main); }
     .donut-center-text .spent-label { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
-
-    .spending-legend {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .legend-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-    }
-    .legend-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-    .legend-color-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-    .legend-percent {
-      font-weight: 800;
-      color: var(--text-main);
-    }
+    .spending-legend { flex-grow: 1; display: flex; flex-direction: column; gap: 10px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .legend-left { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-weight: 600; }
+    .legend-color-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .legend-percent { font-weight: 800; color: var(--text-main); }
 
     /* Hologram Card */
     .hologram-card {
@@ -319,8 +267,8 @@
     .tx-icon-sq svg, .menu-icon svg { width: 20px; height: 20px; fill: var(--accent-neon); }
     .tx-info h4, .menu-text h4 { font-size: 14px; font-weight: 700; color: var(--text-main); }
     .tx-info p, .menu-text p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-    .tx-amount-inc { font-size: 14px; font-weight: 800; color: var(--green-income); }
-    .tx-amount-exp { font-size: 14px; font-weight: 800; color: var(--red-expense); }
+    .tx-amount-inc { font-size: 15px; font-weight: 900; color: var(--green-income) !important; text-shadow: 0 0 10px var(--accent-glow); }
+    .tx-amount-exp { font-size: 15px; font-weight: 900; color: var(--red-expense) !important; }
 
     /* Bottom Nav */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bottom-nav-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-around; align-items: center; padding: 8px 10px max(18px, env(safe-area-inset-bottom)) 10px; z-index: 90; }
@@ -346,7 +294,7 @@
 </head>
 <body>
 
-  <!-- SPLASH SCREEN & LOADER AURA FINANCE -->
+  <!-- SPLASH SCREEN & LOADER -->
   <div id="splashScreen">
     <div class="splash-logo-container">
       <svg class="splash-logo-svg" viewBox="0 0 200 200">
@@ -368,7 +316,7 @@
     <div class="splash-loader-bar">
       <div class="splash-loader-progress" id="splashProgress"></div>
     </div>
-    <div class="splash-loading-text" id="splashStatus">Sécurisation de vos comptes...</div>
+    <div class="splash-loading-text" id="splashStatus">Initialisation sécurisée...</div>
   </div>
 
   <!-- Notification Toast -->
@@ -383,13 +331,8 @@
   <!-- Top Header -->
   <div class="top-header">
     <div class="brand-logo-badge pressable" onclick="switchTab('profile')">
-      <div class="brand-icon-mini">
-        <svg style="width:24px;height:24px;" viewBox="0 0 200 200">
-          <path d="M45 145 L95 35 L125 90 L110 100 L95 65 L65 145 Z" fill="url(#auraGrad)"/>
-          <path d="M125 105 C145 130 150 148 135 156 C120 164 105 148 95 132 L85 142 C98 162 122 178 145 165 C168 152 160 120 135 95 Z" fill="url(#auraGrad)"/>
-          <path d="M60 120 C85 105 95 125 115 115 C130 105 145 80 155 55" fill="none" stroke="#00F0B5" stroke-width="14" stroke-linecap="round"/>
-          <polygon points="142,42 172,52 162,82" fill="#00F0B5"/>
-        </svg>
+      <div class="avatar-wrapper">
+        <img id="topHeaderAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Profil">
       </div>
       <div class="brand-text">
         <h1 id="userNameDisplay">Fabio</h1>
@@ -426,19 +369,19 @@
 
       <!-- Quick Actions Grid -->
       <div class="quick-actions-grid">
-        <div class="action-btn-item pressable" onclick="openAddModal('INCOME')">
+        <div class="action-btn-item pressable" onclick="openAddModal('INCOME', 'Salary')">
           <div class="action-icon-circle primary">
             <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
           </div>
           <div class="action-label" id="lblTopUp">Recharger</div>
         </div>
-        <div class="action-btn-item pressable" onclick="openAddModal('EXPENSE')">
+        <div class="action-btn-item pressable" onclick="openAddModal('EXPENSE', 'Shopping')">
           <div class="action-icon-circle">
             <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
           </div>
           <div class="action-label" id="lblSend">Envoyer</div>
         </div>
-        <div class="action-btn-item pressable" onclick="openAddModal('EXPENSE')">
+        <div class="action-btn-item pressable" onclick="openAddModal('EXPENSE', 'Travel')">
           <div class="action-icon-circle">
             <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
           </div>
@@ -452,7 +395,7 @@
         </div>
       </div>
 
-      <!-- SPENDING OVERVIEW CARD (AUTONOME & FIABLE À 100%) -->
+      <!-- SPENDING OVERVIEW CARD -->
       <div class="section-card">
         <div class="section-header">
           <div class="section-title" id="txtSpendingOverview">Aperçu des Dépenses</div>
@@ -460,7 +403,6 @@
         </div>
         <div class="spending-layout">
           <div class="donut-container">
-            <!-- ANNEAU VECTORIEL DYNAMIQUE -->
             <svg class="donut-svg" viewBox="0 0 36 36">
               <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="var(--card-inner)" stroke-width="3.5"></circle>
               <g id="donutSvgSegments"></g>
@@ -470,9 +412,7 @@
               <div class="spent-label" id="txtSpentTotal">Dépensé</div>
             </div>
           </div>
-          <div class="spending-legend" id="spendingLegendList">
-            <!-- Rempli automatiquement -->
-          </div>
+          <div class="spending-legend" id="spendingLegendList"></div>
         </div>
       </div>
 
@@ -575,7 +515,7 @@
 
       <!-- Recent Transactions sous la Carte -->
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div class="section-title" id="txtRecentCardTx">Dernières opérations de carte</div>
+        <div class="section-title" id="txtRecentCardTx">Dernières opérations</div>
         <span onclick="switchTab('history')" class="pressable" style="color:var(--accent-neon); font-size:12px; font-weight:bold;" id="txtSeeAll">Voir tout</span>
       </div>
       <div id="cardRecentTxList"></div>
@@ -596,18 +536,19 @@
       <div id="fullHistoryContainer"></div>
     </div>
 
-    <!-- 4. VUE PROFIL -->
+    <!-- 4. VUE PROFIL & CHANGEMENT PHOTO -->
     <div id="tab-profile" class="tab-content">
       <h2 style="font-size:18px; font-weight:800; margin-bottom:20px;" id="txtProfileSettings">Profil & Paramètres</h2>
       
       <div style="text-align:center; margin-bottom:24px;">
-        <div class="avatar-wrapper pressable" style="width:88px; height:88px; margin:0 auto 12px auto; border-radius:50%; overflow:hidden; border:2px solid var(--accent-neon); box-shadow:0 0 16px var(--accent-glow);">
-          <img id="profilePageAvatar" src="" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">
+        <div class="avatar-wrapper pressable" style="width:90px; height:90px; margin:0 auto 14px auto;" onclick="document.getElementById('profileFileInput').click()">
+          <img id="profilePageAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Avatar">
         </div>
-        <label class="pressable" style="font-size:12px; color:var(--accent-neon); font-weight:bold; text-decoration:underline;" id="txtChangeAvatar">
+        <input type="file" id="profileFileInput" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+        <button type="button" onclick="document.getElementById('profileFileInput').click()" class="btn-icon-label pressable" id="txtChangeAvatar">
+          <svg viewBox="0 0 24 24"><path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>
           Changer la photo de profil
-          <input type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
-        </label>
+        </button>
       </div>
 
       <div class="input-group">
@@ -630,7 +571,7 @@
       <span id="navCardTxt">Carte</span>
     </div>
     
-    <div class="nav-center-scan pressable" onclick="openAddModal('EXPENSE')">
+    <div class="nav-center-scan pressable" onclick="openAddModal('EXPENSE', 'Shopping')">
       <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zm2 2v2h2V6zm8-2h6v6h-6zm2 2v2h2V6zM4 14h6v6H4zm2 2v2h2v-2zm10 0h2v2h-2zm-2-2h2v2h-2zm4 4h2v2h-2zm0-4h2v2h-2zm-4 4h2v2h-2z"/></svg>
     </div>
 
@@ -655,28 +596,28 @@
       <form onsubmit="handleTransactionSubmit(event)">
         <div class="input-group">
           <label id="lblOpType">TYPE D'OPÉRATION</label>
-          <select id="modalType">
-            <option value="EXPENSE">Dépense (-)</option>
+          <select id="modalType" onchange="adjustCategoryBasedOnType()">
             <option value="INCOME">Revenu / Rechargement (+)</option>
+            <option value="EXPENSE">Dépense (-)</option>
           </select>
         </div>
         <div class="input-group">
           <label id="lblAmount">MONTANT (ARIARY)</label>
-          <input type="number" id="modalAmount" placeholder="Ex: 50000" min="1" required>
+          <input type="number" id="modalAmount" placeholder="Ex: 100000" min="1" required>
         </div>
         <div class="input-group">
           <label id="lblDesc">DESCRIPTION / LIBELLÉ</label>
-          <input type="text" id="modalDesc" placeholder="Ex: Courses, Spotify, JIRAMA, MVola..." required>
+          <input type="text" id="modalDesc" placeholder="Ex: Salaire, Virement reçu, Courses, JIRAMA..." required>
         </div>
         <div class="input-group">
           <label id="lblCat">CATÉGORIE</label>
           <select id="modalCategory">
+            <option value="Salary">Salaire & Revenus</option>
             <option value="Shopping">Shopping & Achats</option>
             <option value="Food">Alimentation & Resto</option>
             <option value="Travel">Transport & Déplacement</option>
             <option value="Entertainment">Loisirs & Sorties</option>
             <option value="JIRAMA">Factures & JIRAMA</option>
-            <option value="Salary">Salaire & Revenus</option>
           </select>
         </div>
         <button type="submit" class="btn-action-submit pressable" id="btnConfirmTx">Confirmer l'opération</button>
@@ -707,15 +648,9 @@
   </div>
 
   <script>
-    // Initialisation des données (avec 2 dépenses et 1 revenu par défaut pour aperçu immédiat)
-    const initialDefaultTxs = [
-      { id: 1, title: 'Courses Supermaki', amount: 85000, type: 'EXPENSE', category: 'Food', date: new Date().toISOString() },
-      { id: 2, title: 'Shopping Vêtements', amount: 120000, type: 'EXPENSE', category: 'Shopping', date: new Date().toISOString() },
-      { id: 3, title: 'Carburant Total', amount: 45000, type: 'EXPENSE', category: 'Travel', date: new Date().toISOString() },
-      { id: 4, title: 'Virement Reçu', amount: 500000, type: 'INCOME', category: 'Salary', date: new Date().toISOString() }
-    ];
+    const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
 
-    let transactions = JSON.parse(localStorage.getItem('monimada_real_txs')) || initialDefaultTxs;
+    let transactions = JSON.parse(localStorage.getItem('monimada_real_txs') || '[]');
     let userProfile = JSON.parse(localStorage.getItem('monimada_profile') || '{"name":"Fabio", "avatar":""}');
     let cardData = JSON.parse(localStorage.getItem('monimada_card') || '{"number":"**** **** **** 2859", "expiry":"28/28", "pin":"1234", "locked":false, "limit":3000000}');
     let currentLang = localStorage.getItem('monimada_lang') || 'FR';
@@ -723,12 +658,12 @@
     let displayedBalance = 0;
 
     const categoryColors = {
+      'Salary': '#00F0B5',
       'Shopping': '#FFB800',
       'Food': '#00F0B5',
       'Travel': '#00D2FF',
       'Entertainment': '#FF5353',
-      'JIRAMA': '#9D00FF',
-      'Salary': '#00F0B5'
+      'JIRAMA': '#9D00FF'
     };
 
     function formatAr(amount) {
@@ -748,18 +683,18 @@
       setTimeout(() => {
         progress.style.width = '100%';
         status.innerText = currentLang === 'FR' ? 'Accès autorisé.' : 'Access granted.';
-      }, 1000);
+      }, 900);
 
       setTimeout(() => {
         splash.classList.add('hide');
         renderSpendingOverview();
-      }, 1500);
+      }, 1300);
     }
 
     function animateCounter(targetAmount) {
       const el = document.getElementById('totalBalance');
       const start = displayedBalance;
-      const duration = 500;
+      const duration = 400;
       const startTime = performance.now();
 
       function update(now) {
@@ -780,9 +715,9 @@
       applyTheme();
       applyLanguage();
 
-      const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
-      const src = userProfile.avatar || defaultAvatar;
-      document.getElementById('profilePageAvatar').src = src;
+      const avatarSrc = userProfile.avatar || DEFAULT_AVATAR;
+      document.getElementById('topHeaderAvatar').src = avatarSrc;
+      document.getElementById('profilePageAvatar').src = avatarSrc;
       document.getElementById('userNameDisplay').innerText = userProfile.name || 'Fabio';
       document.getElementById('profileNameField').value = userProfile.name || 'Fabio';
 
@@ -849,12 +784,12 @@
       document.getElementById('lockLabel').innerText = cardData.locked ? (isFr ? 'Déverrouiller' : 'Unlock Card') : (isFr ? 'Verrouiller' : 'Lock Card');
       document.getElementById('txtPinBtn').innerText = isFr ? 'Code PIN' : 'Change PIN';
       document.getElementById('txtLimitBtn').innerText = isFr ? 'Plafond' : 'Limits';
-      document.getElementById('txtRecentCardTx').innerText = isFr ? 'Dernières opérations de carte' : 'Recent Card Transactions';
+      document.getElementById('txtRecentCardTx').innerText = isFr ? 'Dernières opérations' : 'Recent Transactions';
       document.getElementById('txtSeeAll').innerText = isFr ? 'Voir tout' : 'See All';
       document.getElementById('txtAllTx').innerText = isFr ? 'Historique Complet' : 'All Transactions';
       document.getElementById('btnExport').innerText = isFr ? 'Exporter CSV' : 'Export CSV';
       document.getElementById('txtProfileSettings').innerText = isFr ? 'Profil & Paramètres' : 'Profile Settings';
-      document.getElementById('txtChangeAvatar').innerText = isFr ? 'Changer la photo de profil' : 'Change Profile Picture';
+      document.getElementById('txtChangeAvatar').innerHTML = `<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;"><path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg> ${isFr ? 'Changer la photo de profil' : 'Change Profile Picture'}`;
       document.getElementById('lblFullName').innerText = isFr ? 'NOM ET PRÉNOM' : 'FULL NAME';
       document.getElementById('btnSaveProfile').innerText = isFr ? 'Enregistrer les modifications' : 'Save Profile';
       renderSpendingOverview();
@@ -949,13 +884,16 @@
 
       if (tabKey === 'home') renderSpendingOverview();
       if (tabKey === 'history') renderHistory();
+      if (tabKey === 'card') renderRecentTransactions();
     }
 
+    // CALCUL DU SOLDE ET RENDU SYNCHRONE
     function renderAll() {
       let inc = 0, exp = 0;
       transactions.forEach(t => {
-        if (t.type === 'INCOME') inc += Number(t.amount);
-        else exp += Number(t.amount);
+        const val = Number(t.amount) || 0;
+        if (t.type === 'INCOME') inc += val;
+        else exp += val;
       });
 
       const balance = inc - exp;
@@ -963,12 +901,14 @@
 
       renderRecentTransactions();
       renderSpendingOverview();
+      renderHistory();
     }
 
     function renderRecentTransactions() {
       const container = document.getElementById('cardRecentTxList');
+      if (!container) return;
       container.innerHTML = '';
-      const recent = transactions.slice(0, 4);
+      const recent = transactions.slice(0, 5);
 
       if (recent.length === 0) {
         container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12px;">${currentLang === 'FR' ? 'Aucune opération récente.' : 'No transactions yet.'}</div>`;
@@ -976,12 +916,15 @@
       }
 
       recent.forEach(tx => {
+        const isInc = tx.type === 'INCOME';
         const row = document.createElement('div');
         row.className = 'tx-row pressable';
         row.innerHTML = `
           <div class="tx-details">
-            <div class="tx-icon-sq">
-              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+            <div class="tx-icon-sq" style="${isInc ? 'background:rgba(0,240,181,0.12);' : ''}">
+              <svg viewBox="0 0 24 24" style="${isInc ? 'fill:var(--green-income);' : 'fill:var(--red-expense);'}">
+                ${isInc ? '<path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>' : '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/>'}
+              </svg>
             </div>
             <div class="tx-info">
               <h4>${tx.title}</h4>
@@ -989,8 +932,8 @@
             </div>
           </div>
           <div class="tx-amount-col">
-            <div class="${tx.type === 'INCOME' ? 'tx-amount-inc' : 'tx-amount-exp'}">
-              ${tx.type === 'INCOME' ? '+' : '-'}${formatAr(tx.amount)}
+            <div class="${isInc ? 'tx-amount-inc' : 'tx-amount-exp'}">
+              ${isInc ? '+' : '-'}${formatAr(tx.amount)}
             </div>
           </div>
         `;
@@ -998,30 +941,22 @@
       });
     }
 
-    // ========================================================
-    // MOTEUR D'AFFICHAGE DE L'APERÇU DES DÉPENSES
-    // ========================================================
     function renderSpendingOverview() {
       const expenses = transactions.filter(t => t.type === 'EXPENSE');
-      const catTotals = {
-        'Shopping': 0,
-        'Food': 0,
-        'Travel': 0,
-        'Entertainment': 0,
-        'JIRAMA': 0
-      };
+      const catTotals = { 'Shopping': 0, 'Food': 0, 'Travel': 0, 'Entertainment': 0, 'JIRAMA': 0 };
       
       let totalExp = 0;
       expenses.forEach(e => {
         const cat = catTotals.hasOwnProperty(e.category) ? e.category : 'Shopping';
-        catTotals[cat] += Number(e.amount);
-        totalExp += Number(e.amount);
+        catTotals[cat] += Number(e.amount) || 0;
+        totalExp += Number(e.amount) || 0;
       });
 
-      document.getElementById('donutTotalAmount').innerText = totalExp > 0 ? formatAr(totalExp) : '0 Ar';
+      const donutVal = document.getElementById('donutTotalAmount');
+      if (donutVal) donutVal.innerText = totalExp > 0 ? formatAr(totalExp) : '0 Ar';
 
-      // 1. Rendu des Segments SVG de l'anneau
       const svgSegmentsEl = document.getElementById('donutSvgSegments');
+      if (!svgSegmentsEl) return;
       svgSegmentsEl.innerHTML = '';
 
       let cumulativeOffset = 0;
@@ -1045,7 +980,6 @@
             circle.setAttribute('stroke-width', '3.8');
             circle.setAttribute('stroke-dasharray', strokeDasharray);
             circle.setAttribute('stroke-dashoffset', strokeDashoffset);
-            circle.style.transition = 'stroke-dasharray 0.6s ease';
             svgSegmentsEl.appendChild(circle);
 
             cumulativeOffset += percentage;
@@ -1062,8 +996,8 @@
         svgSegmentsEl.appendChild(emptyCircle);
       }
 
-      // 2. Rendu de la Légende et des Pourcentages
       const legendEl = document.getElementById('spendingLegendList');
+      if (!legendEl) return;
       legendEl.innerHTML = '';
 
       const catLabelsFR = { 'Shopping': 'Shopping', 'Food': 'Alimentation', 'Travel': 'Transport', 'Entertainment': 'Loisirs', 'JIRAMA': 'Factures' };
@@ -1089,11 +1023,12 @@
     }
 
     function renderHistory() {
-      const search = (document.getElementById('searchInput').value || '').toLowerCase();
+      const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
       const container = document.getElementById('fullHistoryContainer');
+      if (!container) return;
       container.innerHTML = '';
 
-      const filtered = transactions.filter(t => t.title.toLowerCase().includes(search) || t.category.toLowerCase().includes(search));
+      const filtered = transactions.filter(t => (t.title || '').toLowerCase().includes(search) || (t.category || '').toLowerCase().includes(search));
 
       if (filtered.length === 0) {
         container.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:13px;">${currentLang === 'FR' ? 'Aucune opération trouvée.' : 'No matching transactions.'}</div>`;
@@ -1101,18 +1036,24 @@
       }
 
       filtered.forEach(tx => {
+        const isInc = tx.type === 'INCOME';
         const row = document.createElement('div');
         row.className = 'tx-row pressable';
         row.innerHTML = `
           <div class="tx-details">
+            <div class="tx-icon-sq" style="${isInc ? 'background:rgba(0,240,181,0.12);' : ''}">
+              <svg viewBox="0 0 24 24" style="${isInc ? 'fill:var(--green-income);' : 'fill:var(--red-expense);'}">
+                ${isInc ? '<path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>' : '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/>'}
+              </svg>
+            </div>
             <div class="tx-info">
               <h4>${tx.title}</h4>
               <p>${tx.category} • ${new Date(tx.date).toLocaleDateString('fr-FR')}</p>
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
-            <div class="${tx.type === 'INCOME' ? 'tx-amount-inc' : 'tx-amount-exp'}">
-              ${tx.type === 'INCOME' ? '+' : '-'}${formatAr(tx.amount)}
+            <div class="${isInc ? 'tx-amount-inc' : 'tx-amount-exp'}">
+              ${isInc ? '+' : '-'}${formatAr(tx.amount)}
             </div>
             <button onclick="deleteTx(${tx.id})" class="pressable" style="background:none; border:none; color:var(--red-expense); font-size:14px; padding:6px;">✕</button>
           </div>
@@ -1125,11 +1066,17 @@
       transactions = transactions.filter(t => t.id !== id);
       localStorage.setItem('monimada_real_txs', JSON.stringify(transactions));
       renderAll();
-      renderHistory();
       showNotification('Aura Finance', currentLang === 'FR' ? 'Opération supprimée.' : 'Transaction deleted.');
     }
 
-    function openAddModal(type = 'EXPENSE', defaultCat = 'Shopping') {
+    function adjustCategoryBasedOnType() {
+      const type = document.getElementById('modalType').value;
+      if (type === 'INCOME') {
+        document.getElementById('modalCategory').value = 'Salary';
+      }
+    }
+
+    function openAddModal(type = 'INCOME', defaultCat = 'Salary') {
       document.getElementById('modalType').value = type;
       document.getElementById('modalCategory').value = defaultCat;
       const m = document.getElementById('txModal');
@@ -1142,23 +1089,32 @@
       setTimeout(() => m.style.display = 'none', 300);
     }
 
+    // AJOUT TRANSACTION SECURISE (REVENU OU DEPENSE)
     function handleTransactionSubmit(e) {
       e.preventDefault();
       const amount = parseFloat(document.getElementById('modalAmount').value);
-      const title = document.getElementById('modalDesc').value;
+      const title = document.getElementById('modalDesc').value.trim();
       const type = document.getElementById('modalType').value;
       const category = document.getElementById('modalCategory').value;
 
-      transactions.unshift({
-        id: Date.now(),
-        title, amount, type, category,
-        date: new Date().toISOString()
-      });
+      if (!amount || amount <= 0 || !title) return;
 
+      const newTx = {
+        id: Date.now(),
+        title: title,
+        amount: Number(amount),
+        type: type,
+        category: category,
+        date: new Date().toISOString()
+      };
+
+      transactions.unshift(newTx);
       localStorage.setItem('monimada_real_txs', JSON.stringify(transactions));
+
       closeModal();
       document.getElementById('modalAmount').value = '';
       document.getElementById('modalDesc').value = '';
+
       renderAll();
 
       const notifTitle = type === 'INCOME' ? 'Revenu Reçu (+)' : 'Dépense Effectuée (-)';
@@ -1166,25 +1122,49 @@
       showNotification(notifTitle, notifMsg);
     }
 
+    // GESTION COMPRESSION ET SAUVEGARDE PHOTO DE PROFIL iOS
     function handleImageUpload(e) {
       const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          userProfile.avatar = evt.target.result;
-          document.getElementById('avatarDisplay').src = evt.target.result;
-          document.getElementById('profilePageAvatar').src = evt.target.result;
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 200;
+          let w = img.width, h = img.height;
+          if (w > h) {
+            if (w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          } else {
+            if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+          userProfile.avatar = compressedDataUrl;
+          localStorage.setItem('monimada_profile', JSON.stringify(userProfile));
+
+          document.getElementById('topHeaderAvatar').src = compressedDataUrl;
+          document.getElementById('profilePageAvatar').src = compressedDataUrl;
+
+          showNotification('Photo de Profil', 'Photo mise à jour avec succès !');
         };
-        reader.readAsDataURL(file);
-      }
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function saveProfileData() {
-      userProfile.name = document.getElementById('profileNameField').value;
+      userProfile.name = document.getElementById('profileNameField').value.trim() || 'Fabio';
       localStorage.setItem('monimada_profile', JSON.stringify(userProfile));
-      init();
+      document.getElementById('userNameDisplay').innerText = userProfile.name;
+      document.getElementById('cardHolderName').innerText = userProfile.name.toUpperCase();
       switchTab('home');
-      showNotification('Profil', currentLang === 'FR' ? 'Profil mis à jour avec succès.' : 'Profile updated successfully.');
+      showNotification('Profil', currentLang === 'FR' ? 'Profil enregistré !' : 'Profile saved!');
     }
 
     function exportToCSV() {

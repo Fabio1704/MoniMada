@@ -3,146 +3,269 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-  <title>MoniMada - Pay Smarter, Live Better</title>
+  <title>Aura Finance - Smart Wallet</title>
   
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="MoniMada">
-  <meta name="theme-color" content="#0A0E13">
+  <meta name="apple-mobile-web-app-title" content="Aura Finance">
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-dark: #0A0E13;
+      --bg-main: #0A0E13;
       --card-bg: #141A22;
       --card-inner: #1A222C;
       --accent-neon: #00F0B5;
       --accent-cyan: #00D2FF;
-      --accent-glow: rgba(0, 240, 181, 0.25);
+      --accent-glow: rgba(0, 240, 181, 0.28);
       --text-main: #FFFFFF;
       --text-muted: #8E9BAE;
       --text-dim: #5A6678;
       --border-subtle: #1F2836;
       --red-expense: #FF5353;
       --green-income: #00F0B5;
+      --bottom-nav-bg: rgba(10, 14, 19, 0.88);
+      --ios-spring: cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    body.light-theme {
+      --bg-main: #F4F7FA;
+      --card-bg: #FFFFFF;
+      --card-inner: #EDF2F7;
+      --accent-neon: #00A389;
+      --accent-cyan: #0088CC;
+      --accent-glow: rgba(0, 163, 137, 0.2);
+      --text-main: #1A202C;
+      --text-muted: #718096;
+      --text-dim: #A0AEC0;
+      --border-subtle: #E2E8F0;
+      --red-expense: #E53E3E;
+      --green-income: #38A169;
+      --bottom-nav-bg: rgba(255, 255, 255, 0.88);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
     }
 
     body {
-      background-color: var(--bg-dark);
+      background-color: var(--bg-main);
       color: var(--text-main);
-      padding: env(safe-area-inset-top, 20px) 18px 100px 18px;
+      padding: env(safe-area-inset-top, 20px) 18px 110px 18px;
       min-height: 100vh;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* En-tête */
+    /* ======================================================== */
+    /* SPLASH SCREEN & LOADING SCREEN AURA FINANCE              */
+    /* ======================================================== */
+    #splashScreen {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at center, #141E28 0%, #0A0E13 100%);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .splash-logo-container {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 15px rgba(0, 240, 181, 0.3)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 30px rgba(0, 240, 181, 0.6)); transform: scale(1.03); }
+    }
+
+    .splash-logo-svg {
+      width: 110px;
+      height: 110px;
+    }
+
+    .splash-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .splash-subtitle {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--accent-neon);
+      text-transform: uppercase;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    /* Loader Progress Bar */
+    .splash-loader-bar {
+      width: 180px;
+      height: 4px;
+      background: #1F2836;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .splash-loader-progress {
+      position: absolute;
+      top: 0; left: 0;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00A389, #00F0B5, #00D2FF);
+      border-radius: 4px;
+      box-shadow: 0 0 12px var(--accent-neon);
+      transition: width 1.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .splash-loading-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* ======================================================== */
+    /* UI STYLES                                                */
+    /* ======================================================== */
+    .pressable {
+      transition: transform 0.2s var(--ios-spring), opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .pressable:active {
+      transform: scale(0.95) !important;
+      opacity: 0.88;
+    }
+
+    /* Top Header */
     .top-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 8px 2px 18px 2px;
     }
-    .user-greeting {
+    .brand-logo-badge {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
     }
-    .avatar-wrapper {
-      position: relative;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 2px solid var(--accent-neon);
-      box-shadow: 0 0 12px var(--accent-glow);
-      overflow: hidden;
-      background: #1F2836;
-    }
-    .avatar-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .greeting-text span {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.5px;
-    }
-    .greeting-text h1 {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text-main);
+    .brand-icon-mini {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      box-shadow: 0 0 10px var(--accent-glow);
     }
-    .notif-btn {
-      width: 42px;
-      height: 42px;
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+    .brand-text span {
+      font-size: 10px;
+      color: var(--accent-neon);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .theme-toggle-btn {
+      width: 40px;
+      height: 40px;
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
       cursor: pointer;
+      color: var(--accent-neon);
     }
-    .notif-dot {
-      position: absolute;
-      top: 10px;
-      right: 11px;
-      width: 7px;
-      height: 7px;
-      background: var(--accent-neon);
-      border-radius: 50%;
-      box-shadow: 0 0 6px var(--accent-neon);
-    }
+    .theme-toggle-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
-    /* Onglets de Navigation */
-    .views-container {
-      width: 100%;
+    /* Notification Toast */
+    .notif-toast {
+      position: fixed;
+      top: -120px;
+      left: 16px;
+      right: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--accent-neon);
+      box-shadow: 0 16px 36px var(--accent-glow);
+      border-radius: 22px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 999;
+      backdrop-filter: blur(20px);
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+      transform: translateY(0);
+      opacity: 0;
     }
-    .tab-content {
-      display: none;
+    .notif-toast.show {
+      transform: translateY(max(140px, calc(env(safe-area-inset-top, 20px) + 130px)));
+      opacity: 1;
     }
+    .notif-toast svg { width: 24px; height: 24px; fill: var(--accent-neon); flex-shrink: 0; }
+    .notif-title { font-size: 13px; font-weight: 800; color: var(--text-main); }
+    .notif-msg { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Pages */
+    .tab-content { display: none; }
     .tab-content.active {
       display: block;
-      animation: fadeIn 0.2s ease-in-out;
+      animation: iosPageIn 0.35s var(--ios-spring);
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes iosPageIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Carte de Solde / Balance Hero */
+    /* Balance Hero Card */
     .balance-card {
-      background: linear-gradient(145deg, #141D26, #0E141B);
+      background: linear-gradient(145deg, var(--card-bg), var(--card-inner));
       border: 1px solid var(--border-subtle);
-      border-radius: 24px;
-      padding: 22px 20px;
-      margin-bottom: 20px;
+      border-radius: 26px;
+      padding: 24px 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
       position: relative;
       overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    }
-    .balance-card::before {
-      content: '';
-      position: absolute;
-      top: -50px;
-      right: -50px;
-      width: 140px;
-      height: 140px;
-      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
-      pointer-events: none;
     }
     .balance-header {
       display: flex;
@@ -150,17 +273,13 @@
       align-items: center;
       margin-bottom: 6px;
     }
-    .balance-title {
-      font-size: 13px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
+    .balance-title { font-size: 13px; color: var(--text-muted); font-weight: 500; }
     .currency-pill {
       font-size: 11px;
       font-weight: 700;
       color: var(--accent-neon);
-      background: rgba(0, 240, 181, 0.1);
-      border: 1px solid rgba(0, 240, 181, 0.3);
+      background: rgba(0, 240, 181, 0.12);
+      border: 1px solid var(--accent-neon);
       padding: 3px 10px;
       border-radius: 12px;
     }
@@ -168,8 +287,8 @@
       font-size: 34px;
       font-weight: 900;
       color: var(--text-main);
+      margin-bottom: 10px;
       letter-spacing: -0.5px;
-      margin-bottom: 8px;
     }
     .balance-growth {
       display: inline-flex;
@@ -178,61 +297,52 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--accent-neon);
-      background: rgba(0, 240, 181, 0.1);
-      padding: 4px 8px;
-      border-radius: 8px;
+      background: rgba(0, 240, 181, 0.12);
+      padding: 4px 10px;
+      border-radius: 10px;
     }
 
-    /* 4 Boutons d'actions rapides (Top Up, Send, Transfer, More) */
+    /* Quick Actions */
     .quick-actions-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
     .action-btn-item {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      cursor: pointer;
     }
     .action-icon-circle {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
-      border-radius: 18px;
+      border-radius: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
       color: var(--text-main);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     }
     .action-icon-circle.primary {
-      background: var(--accent-neon);
+      background: linear-gradient(135deg, var(--accent-neon), #00A389);
       color: #0A0E13;
-      border-color: var(--accent-neon);
-      box-shadow: 0 4px 16px var(--accent-glow);
+      box-shadow: 0 6px 20px var(--accent-glow);
     }
-    .action-icon-circle svg {
-      width: 22px;
-      height: 22px;
-      fill: currentColor;
-    }
-    .action-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
+    .action-icon-circle svg { width: 22px; height: 22px; fill: currentColor; }
+    .action-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
 
-    /* Spending Overview (Donut Chart + Legendes avec pourcentages) */
+    /* Spending Overview */
     .section-card {
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
-      border-radius: 24px;
-      padding: 18px 20px;
-      margin-bottom: 20px;
+      border-radius: 26px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
     }
     .section-header {
       display: flex;
@@ -240,119 +350,62 @@
       align-items: center;
       margin-bottom: 14px;
     }
-    .section-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-    .filter-dropdown {
-      background: var(--card-inner);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 10px;
-      outline: none;
-    }
-
+    .section-title { font-size: 15px; font-weight: 800; color: var(--text-main); }
     .spending-layout {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
     }
-    .donut-container {
-      position: relative;
-      width: 130px;
-      height: 130px;
-      flex-shrink: 0;
-    }
+    .donut-container { position: relative; width: 130px; height: 130px; flex-shrink: 0; }
     .donut-center-text {
       position: absolute;
-      top: 50%;
-      left: 50%;
+      top: 50%; left: 50%;
       transform: translate(-50%, -50%);
       text-align: center;
     }
-    .donut-center-text .spent-val {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-    .donut-center-text .spent-label {
-      font-size: 9px;
-      color: var(--text-muted);
-    }
-    .spending-legend {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .legend-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-    }
-    .legend-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text-muted);
-    }
-    .legend-color-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-    .legend-percent {
-      font-weight: 800;
-      color: var(--text-main);
-    }
+    .donut-center-text .spent-val { font-size: 13px; font-weight: 800; color: var(--text-main); }
+    .donut-center-text .spent-label { font-size: 9px; color: var(--text-muted); }
+    .spending-legend { flex-grow: 1; display: flex; flex-direction: column; gap: 8px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .legend-left { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+    .legend-color-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .legend-percent { font-weight: 800; color: var(--text-main); }
 
-    /* Carte Holographique Virtuelle (My Card View) */
+    /* Carte Holographique Aura Finance */
     .hologram-card {
-      background: linear-gradient(135deg, #00A389 0%, #082928 40%, #0A131A 100%);
-      border-radius: 24px;
+      background: linear-gradient(135deg, #0088CC 0%, #004D40 50%, #0A131A 100%);
+      border-radius: 26px;
       padding: 24px 22px;
       margin-bottom: 24px;
       position: relative;
       overflow: hidden;
-      border: 1px solid rgba(0, 240, 181, 0.3);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 24px var(--accent-glow);
+      border: 1px solid rgba(0, 240, 181, 0.35);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), 0 0 24px var(--accent-glow);
     }
-    .hologram-card::after {
-      content: '';
+    .hologram-card.locked {
+      background: linear-gradient(135deg, #7A1C1C 0%, #381212 40%, #1A0D0D 100%);
+      border-color: var(--red-expense);
+    }
+    .card-watermark {
       position: absolute;
-      top: -60px;
-      right: -60px;
-      width: 180px;
-      height: 180px;
-      background: radial-gradient(circle, rgba(0, 240, 181, 0.4) 0%, transparent 70%);
+      right: -20px;
+      bottom: -20px;
+      width: 160px;
+      height: 160px;
+      opacity: 0.12;
       pointer-events: none;
     }
-    .card-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 28px;
-    }
+    .card-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
     .card-type-tag {
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 1px;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.4);
       border: 1px solid rgba(255, 255, 255, 0.15);
       padding: 4px 10px;
       border-radius: 8px;
-      color: var(--text-main);
-    }
-    .contactless-icon svg {
-      width: 22px;
-      height: 22px;
-      fill: rgba(255, 255, 255, 0.85);
+      color: #FFFFFF;
     }
     .card-number {
       font-size: 20px;
@@ -360,140 +413,65 @@
       letter-spacing: 3px;
       color: #FFFFFF;
       margin-bottom: 24px;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
     }
-    .card-bottom-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-    }
-    .card-meta-label {
-      font-size: 9px;
-      color: rgba(255, 255, 255, 0.6);
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-    .card-meta-val {
-      font-size: 13px;
-      font-weight: 700;
-      color: #FFFFFF;
-    }
-    .visa-logo {
-      font-size: 18px;
-      font-weight: 900;
-      font-style: italic;
-      letter-spacing: 1px;
-      color: #FFFFFF;
-    }
+    .card-bottom-row { display: flex; justify-content: space-between; align-items: flex-end; }
+    .card-meta-label { font-size: 9px; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; margin-bottom: 2px; }
+    .card-meta-val { font-size: 13px; font-weight: 700; color: #FFFFFF; }
+    .visa-logo { font-size: 18px; font-weight: 900; font-style: italic; color: #FFFFFF; }
 
-    /* Actions de gestion de Carte (Lock, PIN, Limits, Support) */
-    .card-controls-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .control-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
+    /* Card Controls */
+    .card-controls-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .control-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .control-icon-box {
-      width: 50px;
-      height: 50px;
+      width: 52px;
+      height: 52px;
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
+      border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--accent-neon);
     }
-    .control-icon-box svg {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
-    }
-    .control-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    /* Quick Actions Menu List (Pay Bills, Mobile Recharge, Scan & Pay) */
-    .menu-item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      cursor: pointer;
-    }
-    .menu-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .menu-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: var(--card-inner);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .menu-icon svg { width: 22px; height: 22px; fill: var(--accent-neon); }
-    .menu-text h4 { font-size: 14px; font-weight: 700; color: var(--text-main); }
-    .menu-text p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-    .menu-arrow svg { width: 18px; height: 18px; fill: var(--text-dim); }
+    .control-icon-box svg { width: 20px; height: 20px; fill: currentColor; }
+    .control-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-align: center; }
 
     /* Transactions */
-    .tx-row {
+    .tx-row, .menu-item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 14px 16px;
+      border-radius: 20px;
+      padding: 14px 18px;
       margin-bottom: 10px;
     }
-    .tx-details {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .tx-icon-sq {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
+    .tx-details, .menu-left { display: flex; align-items: center; gap: 14px; }
+    .tx-icon-sq, .menu-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
       background: var(--card-inner);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .tx-icon-sq svg { width: 20px; height: 20px; fill: var(--accent-neon); }
-    .tx-info h4 { font-size: 14px; font-weight: 700; color: var(--text-main); }
-    .tx-info p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-    .tx-amount-col { text-align: right; }
+    .tx-icon-sq svg, .menu-icon svg { width: 20px; height: 20px; fill: var(--accent-neon); }
+    .tx-info h4, .menu-text h4 { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .tx-info p, .menu-text p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
     .tx-amount-inc { font-size: 14px; font-weight: 800; color: var(--green-income); }
     .tx-amount-exp { font-size: 14px; font-weight: 800; color: var(--red-expense); }
 
-    /* Bottom Navigation Bar avec Bouton Scan Central Émeraude */
+    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(10, 14, 19, 0.94);
-      backdrop-filter: blur(20px);
+      bottom: 0; left: 0; right: 0;
+      background: var(--bottom-nav-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border-top: 1px solid var(--border-subtle);
       display: flex;
       justify-content: space-around;
@@ -508,46 +486,55 @@
       color: var(--text-dim);
       font-size: 10px;
       font-weight: 700;
-      cursor: pointer;
       gap: 4px;
       flex: 1;
     }
     .nav-btn svg { width: 22px; height: 22px; fill: currentColor; }
     .nav-btn.active { color: var(--accent-neon); }
-
     .nav-center-scan {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
-      background: radial-gradient(circle, #00F0B5 0%, #00A389 100%);
+      background: radial-gradient(circle, var(--accent-neon) 0%, #00A389 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 20px var(--accent-glow);
-      cursor: pointer;
-      margin-top: -18px;
-      border: 3px solid var(--bg-dark);
+      box-shadow: 0 0 24px var(--accent-glow);
+      margin-top: -20px;
+      border: 3px solid var(--bg-main);
       flex-shrink: 0;
     }
     .nav-center-scan svg { width: 24px; height: 24px; fill: #0A0E13; }
 
-    /* Modales */
+    /* Modals */
     .modal {
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.8);
-      backdrop-filter: blur(10px);
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(12px);
       align-items: flex-end;
       z-index: 100;
+      opacity: 0;
+      transition: opacity 0.3s ease;
     }
+    .modal.open { display: flex; opacity: 1; }
     .modal-content {
-      background: #141A22;
-      border-top-left-radius: 28px;
-      border-top-right-radius: 28px;
+      background: var(--card-bg);
+      border-top-left-radius: 32px;
+      border-top-right-radius: 32px;
       width: 100%;
-      padding: 24px 20px max(24px, env(safe-area-inset-bottom)) 20px;
+      padding: 24px 20px max(28px, env(safe-area-inset-bottom)) 20px;
       border: 1px solid var(--border-subtle);
+      transform: translateY(100%);
+      transition: transform 0.35s var(--ios-spring);
+    }
+    .modal.open .modal-content { transform: translateY(0); }
+    .modal-handle {
+      width: 36px; height: 5px;
+      background: var(--border-subtle);
+      border-radius: 3px;
+      margin: -10px auto 16px auto;
     }
     .input-group { margin-bottom: 14px; }
     .input-group label {
@@ -556,203 +543,274 @@
       font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 6px;
-      letter-spacing: 0.5px;
     }
     .input-group input, .input-group select {
       width: 100%;
       background: var(--card-inner);
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 16px;
+      padding: 14px 16px;
       color: var(--text-main);
       font-size: 15px;
       outline: none;
     }
     .btn-action-submit {
       width: 100%;
-      background: linear-gradient(135deg, #00F0B5, #00A389);
+      background: linear-gradient(135deg, var(--accent-neon), #00A389);
       color: #0A0E13;
       border: none;
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 15px;
       font-size: 15px;
       font-weight: 800;
       margin-top: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 18px var(--accent-glow);
+      box-shadow: 0 6px 20px var(--accent-glow);
     }
+    .btn-icon-label {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-neon);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-icon-label svg { width: 14px; height: 14px; fill: currentColor; }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
+  <!-- ======================================================== -->
+  <!-- SPLASH SCREEN & LOADER AURA FINANCE                      -->
+  <!-- ======================================================== -->
+  <div id="splashScreen">
+    <div class="splash-logo-container">
+      <!-- LOGO VECTORIEL FIDÈLE AURA FINANCE (A stylisé + Flèche de croissance verte) -->
+      <svg class="splash-logo-svg" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="auraGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#003D7A"/>
+            <stop offset="40%" stop-color="#0088AA"/>
+            <stop offset="100%" stop-color="#00F0B5"/>
+          </linearGradient>
+          <linearGradient id="arrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0088AA"/>
+            <stop offset="100%" stop-color="#00F0B5"/>
+          </linearGradient>
+        </defs>
+        <!-- Branche Gauche et Base 'A' -->
+        <path d="M45 145 L95 35 L125 90 L110 100 L95 65 L65 145 Z" fill="url(#auraGrad)"/>
+        <!-- Boucle Droite 'U' -->
+        <path d="M125 105 C145 130 150 148 135 156 C120 164 105 148 95 132 L85 142 C98 162 122 178 145 165 C168 152 160 120 135 95 Z" fill="url(#auraGrad)"/>
+        <!-- Courbe Montante Dynamique avec Flèche de Croissance -->
+        <path d="M60 120 C85 105 95 125 115 115 C130 105 145 80 155 55" fill="none" stroke="url(#arrowGrad)" stroke-width="14" stroke-linecap="round"/>
+        <!-- Tête de Flèche -->
+        <polygon points="142,42 172,52 162,82" fill="#00F0B5"/>
+      </svg>
+    </div>
+
+    <div class="splash-title">Aura Finance</div>
+    <div class="splash-subtitle">Smart Digital Wallet</div>
+
+    <div class="splash-loader-bar">
+      <div class="splash-loader-progress" id="splashProgress"></div>
+    </div>
+    <div class="splash-loading-text" id="splashStatus">Sécurisation de vos comptes...</div>
+  </div>
+
+  <!-- Dynamic Island Toast -->
+  <div class="notif-toast" id="notifToast">
+    <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+    <div>
+      <div class="notif-title" id="toastTitle">Aura Finance</div>
+      <div class="notif-msg" id="toastMsg">Transaction enregistrée avec succès.</div>
+    </div>
+  </div>
+
+  <!-- Top Header avec Logo Aura Finance -->
   <div class="top-header">
-    <div class="user-greeting" onclick="switchTab('profile')">
-      <div class="avatar-wrapper">
-        <img id="avatarDisplay" src="" alt="Profil">
+    <div class="brand-logo-badge pressable" onclick="switchTab('profile')">
+      <div class="brand-icon-mini">
+        <svg style="width:24px;height:24px;" viewBox="0 0 200 200">
+          <path d="M45 145 L95 35 L125 90 L110 100 L95 65 L65 145 Z" fill="url(#auraGrad)"/>
+          <path d="M125 105 C145 130 150 148 135 156 C120 164 105 148 95 132 L85 142 C98 162 122 178 145 165 C168 152 160 120 135 95 Z" fill="url(#auraGrad)"/>
+          <path d="M60 120 C85 105 95 125 115 115 C130 105 145 80 155 55" fill="none" stroke="#00F0B5" stroke-width="14" stroke-linecap="round"/>
+          <polygon points="142,42 172,52 162,82" fill="#00F0B5"/>
+        </svg>
       </div>
-      <div class="greeting-text">
-        <span>Welcome back,</span>
-        <h1 id="userNameDisplay">Fabio 👋</h1>
+      <div class="brand-text">
+        <h1 id="userNameDisplay">Fabio</h1>
+        <span>Aura Finance</span>
       </div>
     </div>
-    <div class="notif-btn" onclick="alert('Aucune nouvelle notification.')">
-      <div class="notif-dot"></div>
-      <svg style="width:20px;height:20px;fill:var(--text-muted);" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+    
+    <div class="header-actions">
+      <button onclick="toggleLanguage()" class="theme-toggle-btn pressable" id="langBtn" style="font-size:12px;font-weight:800;">FR</button>
+      <button onclick="toggleTheme()" class="theme-toggle-btn pressable">
+        <svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+      </button>
     </div>
   </div>
 
   <!-- CONTAINER DES VUES -->
   <div class="views-container">
 
-    <!-- 1. VUE HOME (TABLEAU DE BORD) -->
+    <!-- 1. VUE HOME -->
     <div id="tab-home" class="tab-content active">
       
-      <!-- Balance Hero Card -->
+      <!-- Balance Card -->
       <div class="balance-card">
         <div class="balance-header">
-          <div class="balance-title">Total Balance</div>
+          <div class="balance-title" id="txtTotalBalance">Solde Total Disponible</div>
           <div class="currency-pill">Ariary (Ar)</div>
         </div>
         <div class="balance-amount" id="totalBalance">0 <small style="font-size:18px;color:var(--accent-neon);">Ar</small></div>
         <div class="balance-growth">
           <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5z"/></svg>
-          +4.25% ce mois
+          +4.25% <span id="txtThisMonth">ce mois</span>
         </div>
       </div>
 
-      <!-- 4 Quick Actions (Top Up, Send, Transfer, More) -->
+      <!-- Quick Actions Grid -->
       <div class="quick-actions-grid">
-        <div class="action-btn-item" onclick="openAddModal('INCOME')">
+        <div class="action-btn-item pressable" onclick="openAddModal('INCOME')">
           <div class="action-icon-circle primary">
             <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
           </div>
-          <div class="action-label">Top Up</div>
+          <div class="action-label" id="lblTopUp">Recharger</div>
         </div>
-        <div class="action-btn-item" onclick="openAddModal('EXPENSE')">
+        <div class="action-btn-item pressable" onclick="openAddModal('EXPENSE')">
           <div class="action-icon-circle">
             <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
           </div>
-          <div class="action-label">Send</div>
+          <div class="action-label" id="lblSend">Envoyer</div>
         </div>
-        <div class="action-btn-item" onclick="openAddModal('EXPENSE')">
+        <div class="action-btn-item pressable" onclick="openAddModal('EXPENSE')">
           <div class="action-icon-circle">
             <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
           </div>
-          <div class="action-label">Transfer</div>
+          <div class="action-label" id="lblTransfer">Transférer</div>
         </div>
-        <div class="action-btn-item" onclick="switchTab('card')">
+        <div class="action-btn-item pressable" onclick="switchTab('card')">
           <div class="action-icon-circle">
-            <svg viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
           </div>
-          <div class="action-label">More</div>
+          <div class="action-label" id="lblMore">Carte</div>
         </div>
       </div>
 
-      <!-- Spending Overview Card -->
+      <!-- Spending Overview -->
       <div class="section-card">
         <div class="section-header">
-          <div class="section-title">Spending Overview</div>
-          <select class="filter-dropdown">
-            <option>This Month</option>
-            <option>This Week</option>
-          </select>
+          <div class="section-title" id="txtSpendingOverview">Aperçu des Dépenses</div>
+          <span style="font-size:11px;color:var(--accent-neon);font-weight:bold;">100% Réel</span>
         </div>
         <div class="spending-layout">
           <div class="donut-container">
             <canvas id="spendingDonutChart"></canvas>
             <div class="donut-center-text">
               <div class="spent-val" id="donutTotalAmount">0 Ar</div>
-              <div class="spent-label">Spent Total</div>
+              <div class="spent-label" id="txtSpentTotal">Total Dépensé</div>
             </div>
           </div>
-          <div class="spending-legend" id="spendingLegendList">
-            <!-- Rempli dynamiquement avec pourcentages -->
-          </div>
+          <div class="spending-legend" id="spendingLegendList"></div>
         </div>
       </div>
 
       <!-- Quick Actions List -->
-      <div class="section-title" style="margin-bottom:12px;">Quick Actions</div>
+      <div class="section-title" id="txtQuickActions" style="margin-bottom:12px;">Actions Rapides</div>
       
-      <div class="menu-item-row" onclick="openAddModal('EXPENSE', 'JIRAMA')">
+      <div class="menu-item-row pressable" onclick="openAddModal('EXPENSE', 'JIRAMA')">
         <div class="menu-left">
           <div class="menu-icon">
             <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
           </div>
           <div class="menu-text">
-            <h4>Pay Bills</h4>
+            <h4 id="txtPayBills">Paiement Factures</h4>
             <p>JIRAMA, Eau, Internet</p>
           </div>
         </div>
-        <div class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></div>
+        <svg style="width:18px;height:18px;fill:var(--text-dim);" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
       </div>
 
-      <div class="menu-item-row" onclick="openAddModal('EXPENSE', 'Transport')">
+      <div class="menu-item-row pressable" onclick="openAddModal('EXPENSE', 'Travel')">
         <div class="menu-left">
           <div class="menu-icon">
             <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
           </div>
           <div class="menu-text">
-            <h4>Mobile Recharge</h4>
-            <p>MVola, Orange, Airtel Money</p>
+            <h4 id="txtMobileRecharge">Recharge Mobile</h4>
+            <p>MVola, Orange Money, Airtel</p>
           </div>
         </div>
-        <div class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></div>
+        <svg style="width:18px;height:18px;fill:var(--text-dim);" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
       </div>
 
     </div>
 
-    <!-- 2. VUE MY CARD (CARTE BANCAIRE VIRTUELLE HOLOGRAPHIQUE) -->
+    <!-- 2. VUE MY CARD -->
     <div id="tab-card" class="tab-content">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
-        <h2 style="font-size:18px; font-weight:800;">My Card</h2>
-        <svg style="width:20px;height:20px;fill:var(--text-muted);cursor:pointer;" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <h2 style="font-size:18px; font-weight:800;" id="txtMyCardTitle">Ma Carte Aura Finance</h2>
+        <button onclick="openCardSettingsModal()" class="btn-icon-label pressable">
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          Personnaliser
+        </button>
       </div>
 
-      <!-- Hologram Card -->
-      <div class="hologram-card">
+      <!-- Hologram Card avec Watermark Aura -->
+      <div class="hologram-card pressable" id="hologramCard">
+        <!-- Logo en filigrane sur la carte -->
+        <svg class="card-watermark" viewBox="0 0 200 200">
+          <path d="M45 145 L95 35 L125 90 L110 100 L95 65 L65 145 Z" fill="#FFFFFF"/>
+          <path d="M125 105 C145 130 150 148 135 156 C120 164 105 148 95 132 L85 142 C98 162 122 178 145 165 C168 152 160 120 135 95 Z" fill="#FFFFFF"/>
+          <path d="M60 120 C85 105 95 125 115 115 C130 105 145 80 155 55" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+        </svg>
+
         <div class="card-top-row">
-          <div class="card-type-tag">DEBIT CARD</div>
-          <div class="contactless-icon">
-            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+          <div class="card-type-tag" id="cardTypeDisplay">AURA DEBIT</div>
+          <div style="color:white;">
+            <svg style="width:22px;height:22px;fill:white;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
           </div>
         </div>
-        <div class="card-number">**** **** **** 2859</div>
+        <div class="card-number" id="cardNumberDisplay">**** **** **** 2859</div>
         <div class="card-bottom-row">
           <div>
-            <div class="card-meta-label">Card Holder</div>
+            <div class="card-meta-label" id="txtCardHolder">Titulaire</div>
             <div class="card-meta-val" id="cardHolderName">FABIO</div>
           </div>
           <div>
-            <div class="card-meta-label">Valid Thru</div>
-            <div class="card-meta-val">28/28</div>
+            <div class="card-meta-label" id="txtValidThru">Expire Fin</div>
+            <div class="card-meta-val" id="cardExpiryDisplay">28/28</div>
           </div>
           <div class="visa-logo">VISA</div>
         </div>
       </div>
 
-      <!-- Controls Grid (Lock, PIN, Limits, Support) -->
+      <!-- Card Controls -->
       <div class="card-controls-grid">
-        <div class="control-item" onclick="toggleLockCard(this)">
+        <div class="control-item pressable" onclick="toggleLockCard()">
           <div class="control-icon-box" id="lockIconBox">
             <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
           </div>
-          <div class="control-label" id="lockLabel">Lock Card</div>
+          <div class="control-label" id="lockLabel">Verrouiller</div>
         </div>
-        <div class="control-item" onclick="alert('Changer le code PIN (Fonctionnalité sécurisée activée).')">
+        <div class="control-item pressable" onclick="promptChangePIN()">
           <div class="control-icon-box">
             <svg viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
           </div>
-          <div class="control-label">Change PIN</div>
+          <div class="control-label" id="txtPinBtn">Code PIN</div>
         </div>
-        <div class="control-item" onclick="alert('Plafond mensuel fixé à 3 000 000 Ar.')">
+        <div class="control-item pressable" onclick="promptSetLimit()">
           <div class="control-icon-box">
             <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
           </div>
-          <div class="control-label">Limits</div>
+          <div class="control-label" id="txtLimitBtn">Plafond</div>
         </div>
-        <div class="control-item" onclick="alert('Support client disponible 24/7.')">
+        <div class="control-item pressable" onclick="showNotification('Support', 'Support VIP disponible sur support@aurafinance.mg')">
           <div class="control-icon-box">
             <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
           </div>
@@ -762,108 +820,133 @@
 
       <!-- Recent Transactions sous la Carte -->
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div class="section-title">Recent Transactions</div>
-        <span onclick="switchTab('history')" style="color:var(--accent-neon); font-size:12px; font-weight:bold; cursor:pointer;">See All</span>
+        <div class="section-title" id="txtRecentCardTx">Dernières opérations de carte</div>
+        <span onclick="switchTab('history')" class="pressable" style="color:var(--accent-neon); font-size:12px; font-weight:bold;" id="txtSeeAll">Voir tout</span>
       </div>
       <div id="cardRecentTxList"></div>
     </div>
 
-    <!-- 3. VUE HISTORIQUE (HISTORY) -->
+    <!-- 3. VUE HISTORIQUE -->
     <div id="tab-history" class="tab-content">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h2 style="font-size:18px; font-weight:800;">All Transactions</h2>
-        <button onclick="exportToCSV()" style="background:var(--card-bg); border:1px solid var(--border-subtle); color:var(--accent-neon); font-size:12px; font-weight:bold; padding:8px 12px; border-radius:12px; cursor:pointer;">📥 Export CSV</button>
+        <h2 style="font-size:18px; font-weight:800;" id="txtAllTx">Historique Complet</h2>
+        <button onclick="exportToCSV()" class="btn-icon-label pressable" id="btnExport">
+          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Exporter CSV
+        </button>
       </div>
 
-      <input type="text" id="searchInput" placeholder="Search transactions..." style="width:100%; background:var(--card-bg); border:1px solid var(--border-subtle); border-radius:14px; padding:12px 16px; color:white; font-size:14px; margin-bottom:14px; outline:none;" oninput="renderHistory()">
+      <input type="text" id="searchInput" placeholder="Rechercher une opération..." style="width:100%; background:var(--card-bg); border:1px solid var(--border-subtle); border-radius:16px; padding:14px 16px; color:var(--text-main); font-size:14px; margin-bottom:14px; outline:none;" oninput="renderHistory()">
 
       <div id="fullHistoryContainer"></div>
     </div>
 
     <!-- 4. VUE PROFIL -->
     <div id="tab-profile" class="tab-content">
-      <h2 style="font-size:18px; font-weight:800; margin-bottom:20px;">Profile Settings</h2>
+      <h2 style="font-size:18px; font-weight:800; margin-bottom:20px;" id="txtProfileSettings">Profil & Paramètres</h2>
       
       <div style="text-align:center; margin-bottom:24px;">
-        <div class="avatar-wrapper" style="width:84px; height:84px; margin:0 auto 12px auto;">
-          <img id="profilePageAvatar" src="" alt="Avatar">
+        <div class="avatar-wrapper pressable" style="width:88px; height:88px; margin:0 auto 12px auto; border-radius:50%; overflow:hidden; border:2px solid var(--accent-neon); box-shadow:0 0 16px var(--accent-glow);">
+          <img id="profilePageAvatar" src="" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">
         </div>
-        <label style="font-size:12px; color:var(--accent-neon); font-weight:bold; cursor:pointer; text-decoration:underline;">
-          Change Profile Picture
+        <label class="pressable" style="font-size:12px; color:var(--accent-neon); font-weight:bold; text-decoration:underline;" id="txtChangeAvatar">
+          Changer la photo de profil
           <input type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
         </label>
       </div>
 
       <div class="input-group">
-        <label>FULL NAME</label>
-        <input type="text" id="profileNameField" placeholder="Your name">
+        <label id="lblFullName">NOM ET PRÉNOM</label>
+        <input type="text" id="profileNameField" placeholder="Votre nom">
       </div>
-      <button class="btn-action-submit" onclick="saveProfileData()">Save Profile</button>
+      <button class="btn-action-submit pressable" onclick="saveProfileData()" id="btnSaveProfile">Enregistrer les modifications</button>
     </div>
 
   </div>
 
-  <!-- BOTTOM NAVIGATION BAR -->
+  <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
-    <div class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+    <div class="nav-btn pressable active" id="nav-home" onclick="switchTab('home')">
       <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-      <span>Home</span>
+      <span id="navHomeTxt">Accueil</span>
     </div>
-    <div class="nav-btn" id="nav-card" onclick="switchTab('card')">
+    <div class="nav-btn pressable" id="nav-card" onclick="switchTab('card')">
       <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
-      <span>My Card</span>
+      <span id="navCardTxt">Carte</span>
     </div>
     
-    <!-- Central Scan & Pay Button -->
-    <div class="nav-center-scan" onclick="openAddModal('EXPENSE')">
+    <div class="nav-center-scan pressable" onclick="openAddModal('EXPENSE')">
       <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zm2 2v2h2V6zm8-2h6v6h-6zm2 2v2h2V6zM4 14h6v6H4zm2 2v2h2v-2zm10 0h2v2h-2zm-2-2h2v2h-2zm4 4h2v2h-2zm0-4h2v2h-2zm-4 4h2v2h-2z"/></svg>
     </div>
 
-    <div class="nav-btn" id="nav-history" onclick="switchTab('history')">
+    <div class="nav-btn pressable" id="nav-history" onclick="switchTab('history')">
       <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
-      <span>History</span>
+      <span id="navHistTxt">Historique</span>
     </div>
-    <div class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+    <div class="nav-btn pressable" id="nav-profile" onclick="switchTab('profile')">
       <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-      <span>Profile</span>
+      <span id="navProfTxt">Profil</span>
     </div>
   </nav>
 
-  <!-- MODAL AJOUT TRANSACTION -->
-  <div class="modal" id="txModal">
+  <!-- MODAL TRANSACTION -->
+  <div class="modal" id="txModal" onclick="if(event.target===this)closeModal()">
     <div class="modal-content">
+      <div class="modal-handle"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 style="font-size:18px; font-weight:800;" id="modalTitle">New Transaction</h3>
-        <span onclick="closeModal()" style="font-size:24px; cursor:pointer; color:var(--text-muted);">&times;</span>
+        <h3 style="font-size:18px; font-weight:800;" id="modalTitle">Nouvelle Transaction</h3>
+        <span onclick="closeModal()" class="pressable" style="font-size:24px; color:var(--text-muted);">&times;</span>
       </div>
       <form onsubmit="handleTransactionSubmit(event)">
         <div class="input-group">
-          <label>OPERATION TYPE</label>
+          <label id="lblOpType">TYPE D'OPÉRATION</label>
           <select id="modalType">
-            <option value="EXPENSE">Expense (-)</option>
-            <option value="INCOME">Income / Top Up (+)</option>
+            <option value="EXPENSE">Dépense (-)</option>
+            <option value="INCOME">Revenu / Rechargement (+)</option>
           </select>
         </div>
         <div class="input-group">
-          <label>AMOUNT (ARIARY)</label>
+          <label id="lblAmount">MONTANT (ARIARY)</label>
           <input type="number" id="modalAmount" placeholder="Ex: 50000" min="1" required>
         </div>
         <div class="input-group">
-          <label>TITLE / DESCRIPTION</label>
-          <input type="text" id="modalDesc" placeholder="Ex: Apple Store, Spotify, JIRAMA, MVola..." required>
+          <label id="lblDesc">DESCRIPTION / LIBELLÉ</label>
+          <input type="text" id="modalDesc" placeholder="Ex: Courses, Spotify, JIRAMA, MVola..." required>
         </div>
         <div class="input-group">
-          <label>CATEGORY</label>
+          <label id="lblCat">CATÉGORIE</label>
           <select id="modalCategory">
-            <option value="Shopping">Shopping</option>
-            <option value="Food">Food & Alimentation</option>
-            <option value="Travel">Travel & Transport</option>
-            <option value="Entertainment">Entertainment & Loisirs</option>
-            <option value="JIRAMA">Bills & JIRAMA</option>
-            <option value="Salary">Salary & Income</option>
+            <option value="Shopping">Shopping & Achats</option>
+            <option value="Food">Alimentation & Resto</option>
+            <option value="Travel">Transport & Déplacement</option>
+            <option value="Entertainment">Loisirs & Sorties</option>
+            <option value="JIRAMA">Factures & JIRAMA</option>
+            <option value="Salary">Salaire & Revenus</option>
           </select>
         </div>
-        <button type="submit" class="btn-action-submit">Confirm Transaction</button>
+        <button type="submit" class="btn-action-submit pressable" id="btnConfirmTx">Confirmer l'opération</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PARAMETRAGE CARTE -->
+  <div class="modal" id="cardSettingsModal" onclick="if(event.target===this)closeCardSettingsModal()">
+    <div class="modal-content">
+      <div class="modal-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="font-size:18px; font-weight:800;" id="txtEditCardTitle">Paramètres de la Carte</h3>
+        <span onclick="closeCardSettingsModal()" class="pressable" style="font-size:24px; color:var(--text-muted);">&times;</span>
+      </div>
+      <form onsubmit="handleSaveCardDetails(event)">
+        <div class="input-group">
+          <label>NUMÉRO DE CARTE (16 CHIFFRES)</label>
+          <input type="text" id="cfgCardNumber" placeholder="4532 8901 2345 2859" maxlength="19" required>
+        </div>
+        <div class="input-group">
+          <label>DATE D'EXPIRATION (MM/AA)</label>
+          <input type="text" id="cfgCardExpiry" placeholder="12/28" maxlength="5" required>
+        </div>
+        <button type="submit" class="btn-action-submit pressable">Enregistrer la Carte</button>
       </form>
     </div>
   </div>
@@ -871,8 +954,11 @@
   <script>
     let transactions = JSON.parse(localStorage.getItem('monimada_real_txs') || '[]');
     let userProfile = JSON.parse(localStorage.getItem('monimada_profile') || '{"name":"Fabio", "avatar":""}');
+    let cardData = JSON.parse(localStorage.getItem('monimada_card') || '{"number":"**** **** **** 2859", "expiry":"28/28", "pin":"1234", "locked":false, "limit":3000000}');
+    let currentLang = localStorage.getItem('monimada_lang') || 'FR';
+    let isDark = localStorage.getItem('monimada_theme') !== 'LIGHT';
     let chartInstance = null;
-    let isCardLocked = false;
+    let displayedBalance = 0;
 
     const categoryColors = {
       'Shopping': '#FFB800',
@@ -887,17 +973,213 @@
       return new Intl.NumberFormat('fr-FR').format(amount) + ' Ar';
     }
 
+    // ANIMATION DE DEMARRAGE (SPLASH SCREEN)
+    function runSplashScreen() {
+      const splash = document.getElementById('splashScreen');
+      const progress = document.getElementById('splashProgress');
+      const status = document.getElementById('splashStatus');
+
+      setTimeout(() => {
+        progress.style.width = '60%';
+        status.innerText = currentLang === 'FR' ? 'Synchronisation du portefeuille...' : 'Syncing wallet data...';
+      }, 400);
+
+      setTimeout(() => {
+        progress.style.width = '100%';
+        status.innerText = currentLang === 'FR' ? 'Accès autorisé.' : 'Access granted.';
+      }, 1200);
+
+      setTimeout(() => {
+        splash.classList.add('hide');
+      }, 1800);
+    }
+
+    function animateCounter(targetAmount) {
+      const el = document.getElementById('totalBalance');
+      const start = displayedBalance;
+      const duration = 600;
+      const startTime = performance.now();
+
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeProgress = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(start + (targetAmount - start) * easeProgress);
+
+        el.innerHTML = new Intl.NumberFormat('fr-FR').format(current) + ' <small style="font-size:18px;color:var(--accent-neon);">Ar</small>';
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          displayedBalance = targetAmount;
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
     function init() {
-      // Profil
+      applyTheme();
+      applyLanguage();
+
       const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
       const src = userProfile.avatar || defaultAvatar;
-      document.getElementById('avatarDisplay').src = src;
       document.getElementById('profilePageAvatar').src = src;
-      document.getElementById('userNameDisplay').innerText = (userProfile.name || 'Fabio') + ' 👋';
-      document.getElementById('cardHolderName').innerText = (userProfile.name || 'FABIO').toUpperCase();
+      document.getElementById('userNameDisplay').innerText = userProfile.name || 'Fabio';
       document.getElementById('profileNameField').value = userProfile.name || 'Fabio';
 
+      updateCardUI();
       renderAll();
+      runSplashScreen();
+    }
+
+    function showNotification(title, message) {
+      const toast = document.getElementById('notifToast');
+      document.getElementById('toastTitle').innerText = title;
+      document.getElementById('toastMsg').innerText = message;
+      toast.classList.add('show');
+      
+      if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3500);
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      localStorage.setItem('monimada_theme', isDark ? 'DARK' : 'LIGHT');
+      applyTheme();
+    }
+
+    function applyTheme() {
+      if (isDark) {
+        document.body.classList.remove('light-theme');
+        document.getElementById('themeIcon').innerHTML = '<path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>';
+      } else {
+        document.body.classList.add('light-theme');
+        document.getElementById('themeIcon').innerHTML = '<path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z"/>';
+      }
+      renderSpendingDonut();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'FR' ? 'EN' : 'FR';
+      localStorage.setItem('monimada_lang', currentLang);
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      document.getElementById('langBtn').innerText = currentLang;
+      const isFr = currentLang === 'FR';
+
+      document.getElementById('txtTotalBalance').innerText = isFr ? 'Solde Total Disponible' : 'Total Available Balance';
+      document.getElementById('txtThisMonth').innerText = isFr ? 'ce mois' : 'this month';
+      document.getElementById('lblTopUp').innerText = isFr ? 'Recharger' : 'Top Up';
+      document.getElementById('lblSend').innerText = isFr ? 'Envoyer' : 'Send';
+      document.getElementById('lblTransfer').innerText = isFr ? 'Transférer' : 'Transfer';
+      document.getElementById('lblMore').innerText = isFr ? 'Carte' : 'More';
+      document.getElementById('txtSpendingOverview').innerText = isFr ? 'Aperçu des Dépenses' : 'Spending Overview';
+      document.getElementById('txtSpentTotal').innerText = isFr ? 'Total Dépensé' : 'Spent Total';
+      document.getElementById('txtQuickActions').innerText = isFr ? 'Actions Rapides' : 'Quick Actions';
+      document.getElementById('txtPayBills').innerText = isFr ? 'Paiement Factures' : 'Pay Bills';
+      document.getElementById('txtMobileRecharge').innerText = isFr ? 'Recharge Mobile' : 'Mobile Recharge';
+      document.getElementById('navHomeTxt').innerText = isFr ? 'Accueil' : 'Home';
+      document.getElementById('navCardTxt').innerText = isFr ? 'Carte' : 'My Card';
+      document.getElementById('navHistTxt').innerText = isFr ? 'Historique' : 'History';
+      document.getElementById('navProfTxt').innerText = isFr ? 'Profil' : 'Profile';
+      document.getElementById('txtMyCardTitle').innerText = isFr ? 'Ma Carte Aura Finance' : 'My Aura Card';
+      document.getElementById('txtCardHolder').innerText = isFr ? 'Titulaire' : 'Card Holder';
+      document.getElementById('txtValidThru').innerText = isFr ? 'Expire Fin' : 'Valid Thru';
+      document.getElementById('lockLabel').innerText = cardData.locked ? (isFr ? 'Déverrouiller' : 'Unlock Card') : (isFr ? 'Verrouiller' : 'Lock Card');
+      document.getElementById('txtPinBtn').innerText = isFr ? 'Code PIN' : 'Change PIN';
+      document.getElementById('txtLimitBtn').innerText = isFr ? 'Plafond' : 'Limits';
+      document.getElementById('txtRecentCardTx').innerText = isFr ? 'Dernières opérations de carte' : 'Recent Card Transactions';
+      document.getElementById('txtSeeAll').innerText = isFr ? 'Voir tout' : 'See All';
+      document.getElementById('txtAllTx').innerText = isFr ? 'Historique Complet' : 'All Transactions';
+      document.getElementById('btnExport').innerText = isFr ? 'Exporter CSV' : 'Export CSV';
+      document.getElementById('txtProfileSettings').innerText = isFr ? 'Profil & Paramètres' : 'Profile Settings';
+      document.getElementById('txtChangeAvatar').innerText = isFr ? 'Changer la photo de profil' : 'Change Profile Picture';
+      document.getElementById('lblFullName').innerText = isFr ? 'NOM ET PRÉNOM' : 'FULL NAME';
+      document.getElementById('btnSaveProfile').innerText = isFr ? 'Enregistrer les modifications' : 'Save Profile';
+    }
+
+    function updateCardUI() {
+      document.getElementById('cardNumberDisplay').innerText = cardData.number;
+      document.getElementById('cardExpiryDisplay').innerText = cardData.expiry;
+      document.getElementById('cardHolderName').innerText = (userProfile.name || 'FABIO').toUpperCase();
+      
+      const cardEl = document.getElementById('hologramCard');
+      const lockBox = document.getElementById('lockIconBox');
+      const isFr = currentLang === 'FR';
+
+      if (cardData.locked) {
+        cardEl.classList.add('locked');
+        lockBox.style.color = 'var(--red-expense)';
+        document.getElementById('lockLabel').innerText = isFr ? 'Déverrouiller' : 'Unlock Card';
+      } else {
+        cardEl.classList.remove('locked');
+        lockBox.style.color = 'var(--accent-neon)';
+        document.getElementById('lockLabel').innerText = isFr ? 'Verrouiller' : 'Lock Card';
+      }
+    }
+
+    function toggleLockCard() {
+      cardData.locked = !cardData.locked;
+      localStorage.setItem('monimada_card', JSON.stringify(cardData));
+      updateCardUI();
+      const isFr = currentLang === 'FR';
+      const msg = cardData.locked ? (isFr ? 'Carte verrouillée avec succès.' : 'Card locked successfully.') : (isFr ? 'Carte déverrouillée.' : 'Card unlocked.');
+      showNotification('Sécurité Carte', msg);
+    }
+
+    function promptChangePIN() {
+      const isFr = currentLang === 'FR';
+      const current = prompt(isFr ? "Entrez votre code PIN actuel :" : "Enter current PIN:");
+      if (current === cardData.pin) {
+        const newPin = prompt(isFr ? "Entrez votre NOUVEAU code PIN (4 chiffres) :" : "Enter NEW 4-digit PIN:");
+        if (newPin && newPin.length === 4) {
+          cardData.pin = newPin;
+          localStorage.setItem('monimada_card', JSON.stringify(cardData));
+          showNotification('Code PIN', isFr ? 'Nouveau code PIN enregistré.' : 'New PIN saved.');
+        } else {
+          alert(isFr ? 'Le code PIN doit comporter exactement 4 chiffres.' : 'PIN must be 4 digits.');
+        }
+      } else if (current !== null) {
+        alert(isFr ? 'Code PIN incorrect.' : 'Incorrect PIN.');
+      }
+    }
+
+    function promptSetLimit() {
+      const isFr = currentLang === 'FR';
+      const newLimit = prompt(isFr ? `Plafond actuel : ${formatAr(cardData.limit)}.\nEntrez le nouveau montant en Ariary :` : `Current limit: ${formatAr(cardData.limit)}.\nEnter new limit:`, cardData.limit);
+      if (newLimit && !isNaN(newLimit)) {
+        cardData.limit = Number(newLimit);
+        localStorage.setItem('monimada_card', JSON.stringify(cardData));
+        showNotification('Plafond', isFr ? `Nouveau plafond : ${formatAr(cardData.limit)}` : `New limit: ${formatAr(cardData.limit)}`);
+      }
+    }
+
+    function openCardSettingsModal() {
+      document.getElementById('cfgCardNumber').value = cardData.number;
+      document.getElementById('cfgCardExpiry').value = cardData.expiry;
+      const m = document.getElementById('cardSettingsModal');
+      m.style.display = 'flex';
+      setTimeout(() => m.classList.add('open'), 10);
+    }
+    function closeCardSettingsModal() {
+      const m = document.getElementById('cardSettingsModal');
+      m.classList.remove('open');
+      setTimeout(() => m.style.display = 'none', 300);
+    }
+
+    function handleSaveCardDetails(e) {
+      e.preventDefault();
+      cardData.number = document.getElementById('cfgCardNumber').value;
+      cardData.expiry = document.getElementById('cfgCardExpiry').value;
+      localStorage.setItem('monimada_card', JSON.stringify(cardData));
+      updateCardUI();
+      closeCardSettingsModal();
+      showNotification('Carte Mise à Jour', 'Les informations de votre carte ont été enregistrées.');
     }
 
     function switchTab(tabKey) {
@@ -920,9 +1202,8 @@
       });
 
       const balance = inc - exp;
-      document.getElementById('totalBalance').innerHTML = new Intl.NumberFormat('fr-FR').format(balance) + ' <small style="font-size:18px;color:var(--accent-neon);">Ar</small>';
+      animateCounter(balance);
 
-      // Rendu des listes
       renderRecentTransactions();
       renderSpendingDonut();
     }
@@ -933,13 +1214,13 @@
       const recent = transactions.slice(0, 4);
 
       if (recent.length === 0) {
-        container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12px;">No transactions yet.</div>';
+        container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12px;">${currentLang === 'FR' ? 'Aucune opération récente.' : 'No transactions yet.'}</div>`;
         return;
       }
 
       recent.forEach(tx => {
         const row = document.createElement('div');
-        row.className = 'tx-row';
+        row.className = 'tx-row pressable';
         row.innerHTML = `
           <div class="tx-details">
             <div class="tx-icon-sq">
@@ -973,7 +1254,6 @@
 
       document.getElementById('donutTotalAmount').innerText = formatAr(totalExp);
 
-      // Génération Légende & Pourcentages
       const legendEl = document.getElementById('spendingLegendList');
       legendEl.innerHTML = '';
 
@@ -992,7 +1272,6 @@
         legendEl.appendChild(item);
       });
 
-      // Chart.js Donut
       if (chartInstance) chartInstance.destroy();
       const ctx = document.getElementById('spendingDonutChart').getContext('2d');
       const values = Object.values(catTotals);
@@ -1004,7 +1283,7 @@
           labels: Object.keys(catTotals),
           datasets: [{
             data: totalExp > 0 ? values : [1],
-            backgroundColor: totalExp > 0 ? bgColors : ['#1F2836'],
+            backgroundColor: totalExp > 0 ? bgColors : [isDark ? '#1F2836' : '#E2E8F0'],
             borderWidth: 0,
             cutout: '76%'
           }]
@@ -1012,6 +1291,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: { duration: 800, easing: 'easeOutQuart' },
           plugins: { legend: { display: false } }
         }
       });
@@ -1025,13 +1305,13 @@
       const filtered = transactions.filter(t => t.title.toLowerCase().includes(search) || t.category.toLowerCase().includes(search));
 
       if (filtered.length === 0) {
-        container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:13px;">No matching transactions found.</div>';
+        container.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:13px;">${currentLang === 'FR' ? 'Aucune opération trouvée.' : 'No matching transactions.'}</div>`;
         return;
       }
 
       filtered.forEach(tx => {
         const row = document.createElement('div');
-        row.className = 'tx-row';
+        row.className = 'tx-row pressable';
         row.innerHTML = `
           <div class="tx-details">
             <div class="tx-info">
@@ -1043,7 +1323,7 @@
             <div class="${tx.type === 'INCOME' ? 'tx-amount-inc' : 'tx-amount-exp'}">
               ${tx.type === 'INCOME' ? '+' : '-'}${formatAr(tx.amount)}
             </div>
-            <button onclick="deleteTx(${tx.id})" style="background:none; border:none; color:var(--red-expense); font-size:14px; cursor:pointer;">✕</button>
+            <button onclick="deleteTx(${tx.id})" class="pressable" style="background:none; border:none; color:var(--red-expense); font-size:14px; padding:6px;">✕</button>
           </div>
         `;
         container.appendChild(row);
@@ -1055,14 +1335,21 @@
       localStorage.setItem('monimada_real_txs', JSON.stringify(transactions));
       renderAll();
       renderHistory();
+      showNotification('Aura Finance', currentLang === 'FR' ? 'Opération supprimée.' : 'Transaction deleted.');
     }
 
     function openAddModal(type = 'EXPENSE', defaultCat = 'Shopping') {
       document.getElementById('modalType').value = type;
       document.getElementById('modalCategory').value = defaultCat;
-      document.getElementById('txModal').style.display = 'flex';
+      const m = document.getElementById('txModal');
+      m.style.display = 'flex';
+      setTimeout(() => m.classList.add('open'), 10);
     }
-    function closeModal() { document.getElementById('txModal').style.display = 'none'; }
+    function closeModal() {
+      const m = document.getElementById('txModal');
+      m.classList.remove('open');
+      setTimeout(() => m.style.display = 'none', 300);
+    }
 
     function handleTransactionSubmit(e) {
       e.preventDefault();
@@ -1082,13 +1369,10 @@
       document.getElementById('modalAmount').value = '';
       document.getElementById('modalDesc').value = '';
       renderAll();
-    }
 
-    function toggleLockCard(el) {
-      isCardLocked = !isCardLocked;
-      document.getElementById('lockLabel').innerText = isCardLocked ? 'Unlock Card' : 'Lock Card';
-      document.getElementById('lockIconBox').style.color = isCardLocked ? 'var(--red-expense)' : 'var(--accent-neon)';
-      alert(isCardLocked ? '🔒 Carte bancaire verrouillée avec succès.' : '🔓 Carte bancaire déverrouillée.');
+      const notifTitle = type === 'INCOME' ? 'Revenu Reçu (+)' : 'Dépense Effectuée (-)';
+      const notifMsg = `${title}: ${type === 'INCOME' ? '+' : '-'}${formatAr(amount)}`;
+      showNotification(notifTitle, notifMsg);
     }
 
     function handleImageUpload(e) {
@@ -1097,7 +1381,6 @@
         const reader = new FileReader();
         reader.onload = function(evt) {
           userProfile.avatar = evt.target.result;
-          document.getElementById('avatarDisplay').src = evt.target.result;
           document.getElementById('profilePageAvatar').src = evt.target.result;
         };
         reader.readAsDataURL(file);
@@ -1109,11 +1392,11 @@
       localStorage.setItem('monimada_profile', JSON.stringify(userProfile));
       init();
       switchTab('home');
-      alert('Profil mis à jour !');
+      showNotification('Profil', currentLang === 'FR' ? 'Profil mis à jour avec succès.' : 'Profile updated successfully.');
     }
 
     function exportToCSV() {
-      if (transactions.length === 0) return alert('No transactions to export.');
+      if (transactions.length === 0) return alert('Aucune transaction à exporter.');
       let csv = 'Date,Title,Type,Category,Amount(Ar)\n';
       transactions.forEach(t => {
         csv += `"${new Date(t.date).toLocaleDateString('fr-FR')}","${t.title}","${t.type}","${t.category}",${t.amount}\n`;
@@ -1121,7 +1404,7 @@
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `MoniMada_Export_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `AuraFinance_Releve_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
     }
 
